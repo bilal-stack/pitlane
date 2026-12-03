@@ -1,4 +1,4 @@
-import { headerFor, logFileName, logToCsv, roundFor, stampedName, type SensorLog } from '../logMath';
+import { defaultLogSensors, headerFor, logFileName, logToCsv, roundFor, stampedName, type SensorLog, MAX_SENSORS } from '../logMath';
 
 const cols = [
   { pid: 0x0c, short: 'RPM', unit: 'rpm', decimals: 0 },
@@ -37,5 +37,17 @@ describe('sensor log', () => {
   it('names the file after its local start time, as the phone shows it', () => {
     expect(logFileName(new Date(2026, 11, 3, 20, 5).getTime())).toBe('log-2026-12-03-20-05.csv');
     expect(stampedName('trip', new Date(2026, 0, 9, 7, 4).getTime())).toBe('trip-2026-01-09-07-04.csv');
+  });
+});
+
+describe('default log sensors', () => {
+  it('starts with revs and speed, then the dashboard, without repeats or unsupported ones', () => {
+    expect(defaultLogSensors([0x0c, 0x0d, 0x05, 0x42], [0x05, 0x0c, 0x2f, 0x42])).toEqual([0x0c, 0x0d, 0x05, 0x42]);
+  });
+
+  it('stops at the most a log can hold, and is empty before the car is known', () => {
+    const all = Array.from({ length: 20 }, (_, i) => i + 1);
+    expect(defaultLogSensors(all, all)).toHaveLength(MAX_SENSORS);
+    expect(defaultLogSensors([], [0x05])).toEqual([]);
   });
 });

@@ -12,7 +12,8 @@ import { C, F } from '../../ui/theme';
 export default function ChooseAdapter() {
   const { connect } = useConnection();
   const [devices, setDevices] = useState<AdapterDevice[]>([]);
-  const [selected, setSelected] = useState<AdapterDevice | null>(null);
+  // Until the user picks one, the first adapter that looks like an OBD one is selected.
+  const [picked, setSelected] = useState<AdapterDevice | null>(null);
   const [searching, setSearching] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -45,8 +46,8 @@ export default function ChooseAdapter() {
   }, []);
 
   useEffect(() => { search(); }, [search]);
-  useEffect(() => { if (!selected) setSelected(devices.find((d) => d.likelyObd) ?? null); }, [devices, selected]);
 
+  const selected = picked ?? devices.find((d) => d.likelyObd) ?? null;
   const likely = devices.filter((d) => d.likelyObd);
   const other = devices.filter((d) => !d.likelyObd);
   const go = (a: AdapterDevice) => { router.push('/setup/connecting'); connect(a); };

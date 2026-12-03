@@ -58,3 +58,10 @@ export function stampedName(prefix: string, at: number): string {
 }
 
 export const logFileName = (startedAt: number) => stampedName('log', startedAt);
+
+/** The sensors a new log starts with: revs and speed, then the dashboard's, that the car has. */
+export function defaultLogSensors(supported: readonly number[], dashboard: readonly number[]): number[] {
+  return [0x0c, 0x0d, ...dashboard]
+    .filter((p, i, a) => supported.includes(p) && a.indexOf(p) === i)
+    .slice(0, MAX_SENSORS);
+}

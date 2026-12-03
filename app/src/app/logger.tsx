@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { logFileName, logToCsv, MAX_ROWS, MAX_SENSORS } from '../logs/logMath';
+import { defaultLogSensors, logFileName, logToCsv, MAX_ROWS, MAX_SENSORS } from '../logs/logMath';
 import { PIDS } from '../obd/pids';
 import { display } from '../obd/units';
 import { useConnection } from '../state/connection';
@@ -20,27 +20,17 @@ export default function Logger() {
   const { units, dashboardTiles } = useSettings();
   const { logs, recording, endReason, start, stop, remove, load } = useLogger();
   const supported = (info?.supported ?? []).filter((p) => PIDS.has(p));
-  const [chosen, setChosen] = useState<number[]>([]);
+  // Null until the user changes the pick: until then it follows the car's list as it loads.
+  const [picked, setPicked] = useState<number[] | null>(null);
+  const chosen = picked ?? defaultLogSensors(supported, dashboardTiles);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [, tick] = useState(0);
 
-  // Start with the dashboard's sensors, plus revs and speed, once the car's list is known.
-  useEffect(() => {
-    if (chosen.length || !supported.length) return;
-    const pick = [0x0c, 0x0d, ...dashboardTiles].filter((p, i, a) => supported.includes(p) && a.indexOf(p) === i);
-    setChosen(pick.slice(0, MAX_SENSORS));
-  }, [supported.join(','), dashboardTiles.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // The elapsed time moves on between rows too.
-  useEffect(() => {
-    if (!recording) return;
-    const id = setInterval(() => tick((n) => n + 1), 1000);
-    return () => clearInterval(id);
-  }, [recording]);
-
-  const toggle = (pid: number) => setChosen((c) => (c.includes(pid) ? c.filter((p) => p !== pid) : c.length < MAX_SENSORS ? [...c, pid] : c));
+  const toggle = (pid: number) => setPicked((p) => {
+    const c = p ?? chosen;
+    return c.includes(pid) ? c.filter((x) => x !== pid) : c.length < MAX_SENSORS ? [...c, pid] : c;
+  });
 
   const exportLog = async (id: string) => {
     setBusy(id); setError(null);
