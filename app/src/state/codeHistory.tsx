@@ -4,7 +4,8 @@ import { mergeScan, type CodeHistory } from '../codes/history';
 import { useConnection } from './connection';
 import { useGarage } from './garage';
 
-const Ctx = createContext<CodeHistory[]>([]);
+const NONE: CodeHistory[] = [];
+const Ctx = createContext<CodeHistory[]>(NONE);
 
 /**
  * Fault-code history per car. Every scan is merged in once, and only when the selected
@@ -15,33 +16,35 @@ export function CodeHistoryProvider({ children }: { children: ReactNode }) {
   const { lastScan, vin } = useConnection();
   const { current } = useGarage();
   const key = current ? `codes:v1:${current.id}` : null;
-  const [history, setHistory] = useState<CodeHistory[]>([]);
-  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  // Tagged with the key it was loaded for: after a switch of car it simply does not match
+  // until the new car's history has loaded, so nothing has to be reset.
+  const [stored, setStored] = useState<{ key: string; history: CodeHistory[] } | null>(null);
+  const loaded = stored != null && stored.key === key;
+  const history = loaded ? stored.history : NONE;
   const merged = useRef<Record<string, number>>({});
 
   useEffect(() => {
     let live = true;
-    setHistory([]);
-    setLoadedKey(null);
     if (!key) return;
     AsyncStorage.getItem(key)
-      .then((raw) => { if (live && raw) setHistory(JSON.parse(raw) as CodeHistory[]); })
-      .catch(() => undefined)
-      .finally(() => { if (live) setLoadedKey(key); });
+      .then((raw) => (raw ? (JSON.parse(raw) as CodeHistory[]) : []))
+      .catch(() => [])
+      .then((h) => { if (live) setStored({ key, history: h }); });
     return () => { live = false; };
   }, [key]);
 
   useEffect(() => {
-    if (!lastScan || !key || loadedKey !== key || !current) return;
+    if (!lastScan || !key || !loaded || !current) return;
     if (vin && current.vin !== vin) return;
     if ((merged.current[key] ?? 0) >= lastScan.at) return;
     merged.current[key] = lastScan.at;
-    setHistory((prev) => {
-      const next = mergeScan(prev, lastScan.codes, lastScan.at);
+    setStored((prev) => {
+      if (!prev || prev.key !== key) return prev;
+      const next = mergeScan(prev.history, lastScan.codes, lastScan.at);
       AsyncStorage.setItem(key, JSON.stringify(next)).catch(() => undefined);
-      return next;
+      return { key, history: next };
     });
-  }, [lastScan, key, loadedKey, current, vin]);
+  }, [lastScan, key, loaded, current, vin]);
 
   return <Ctx.Provider value={history}>{children}</Ctx.Provider>;
 }

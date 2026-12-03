@@ -29,15 +29,16 @@ export function ServiceProvider({ children }: { children: ReactNode }) {
   const onlyCar = vehicles.length === 1;
   const { trips } = useTrips();
   const key = `service:v1:${current?.id ?? 'default'}`;
-  const [book, setBook] = useState<Book>(EMPTY);
-  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  // Tagged with the key it was loaded for: after a switch of car it simply does not match
+  // until the new car's book has loaded, so nothing has to be reset.
+  const [stored, setStored] = useState<{ key: string; book: Book } | null>(null);
+  const ready = stored != null && stored.key === key;
+  const book = ready ? stored.book : EMPTY;
   const ref = useRef({ key, book, ready: false });
-  useEffect(() => { ref.current = { key, book, ready: loadedKey === key }; }, [key, book, loadedKey]);
+  useEffect(() => { ref.current = { key, book, ready }; }, [key, book, ready]);
 
   useEffect(() => {
     let live = true;
-    setBook(EMPTY);
-    setLoadedKey(null);
     const DEFAULT = 'service:v1:default';
     AsyncStorage.getItem(key)
       .then(async (raw) => {
@@ -49,10 +50,10 @@ export function ServiceProvider({ children }: { children: ReactNode }) {
             await AsyncStorage.removeItem(DEFAULT);
           }
         }
-        if (live && raw) setBook({ ...EMPTY, ...(JSON.parse(raw) as Book) });
+        return raw ? { ...EMPTY, ...(JSON.parse(raw) as Book) } : EMPTY;
       })
-      .catch(() => undefined)
-      .finally(() => { if (live) setLoadedKey(key); });
+      .catch(() => EMPTY)
+      .then((b) => { if (live) setStored({ key, book: b }); });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
@@ -63,7 +64,7 @@ export function ServiceProvider({ children }: { children: ReactNode }) {
     if (!ready) return;
     const next = fn(b);
     ref.current.book = next;
-    setBook(next);
+    setStored({ key: k, book: next });
     AsyncStorage.setItem(k, JSON.stringify(next)).catch(() => undefined);
   }, []);
 
