@@ -1,5 +1,5 @@
 import { PIDS } from '../pids';
-import { display, economyText, METRIC, toDistance, type Units } from '../units';
+import { display, economyText, fromUnits, METRIC, toDistance, toUnits, type Units } from '../units';
 
 const IMPERIAL: Units = { distance: 'mi', temperature: 'F', pressure: 'psi', economy: 'mpg' };
 
@@ -26,5 +26,25 @@ describe('units', () => {
     expect(economyText(6, IMPERIAL)).toBe('47.1');
     expect(economyText(6, METRIC)).toBe('6.0');
     expect(economyText(null, METRIC)).toBe('—');
+  });
+});
+
+describe('converting a sensor both ways', () => {
+  const IMPERIAL: Units = { distance: 'mi', temperature: 'F', pressure: 'psi', economy: 'mpg' };
+  const BAR: Units = { ...METRIC, pressure: 'bar' };
+  const pid = (n: number) => PIDS.get(n)!;
+
+  it('matches what the screen shows', () => {
+    expect(toUnits(pid(0x05), 100, IMPERIAL)).toBe(212);
+    expect(toUnits(pid(0x0d), 160.9344, IMPERIAL)).toBeCloseTo(100);
+    expect(toUnits(pid(0x0b), 250, BAR)).toBe(2.5);
+    expect(toUnits(pid(0x0c), 3000, IMPERIAL)).toBe(3000);
+  });
+
+  it('turns a typed number back into what the car sends', () => {
+    for (const [p, u] of [[0x05, IMPERIAL], [0x0d, IMPERIAL], [0x0b, IMPERIAL], [0x0b, BAR], [0x31, IMPERIAL], [0x42, IMPERIAL]] as const) {
+      expect(fromUnits(pid(p), toUnits(pid(p), 87.5, u), u)).toBeCloseTo(87.5, 6);
+    }
+    expect(fromUnits(pid(0x05), 221, IMPERIAL)).toBeCloseTo(105);
   });
 });

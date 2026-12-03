@@ -57,3 +57,25 @@ export function unitFor(def: PidDef, u: Units): string {
   if (def.unit === 'kPa') return u.pressure;
   return def.unit;
 }
+
+/** A sensor value as a plain number in the chosen units (what `display` prints, unrounded). */
+export function toUnits(def: PidDef, v: number, u: Units): number {
+  switch (def.unit) {
+    case '°C': return u.temperature === 'F' ? v * 1.8 + 32 : v;
+    case 'km/h': return toSpeed(v, u);
+    case 'km': return toDistance(v, u);
+    case 'kPa': return u.pressure === 'bar' ? v / 100 : u.pressure === 'psi' ? v * 0.145038 : v;
+    default: return v;
+  }
+}
+
+/** The reverse of `toUnits`: a number typed in the chosen units, back to how the car sends it. */
+export function fromUnits(def: PidDef, x: number, u: Units): number {
+  switch (def.unit) {
+    case '°C': return u.temperature === 'F' ? (x - 32) / 1.8 : x;
+    case 'km/h': return u.distance === 'mi' ? x * KM_PER_MI : x;
+    case 'km': return fromDistance(x, u);
+    case 'kPa': return u.pressure === 'bar' ? x * 100 : u.pressure === 'psi' ? x / 0.145038 : x;
+    default: return x;
+  }
+}
