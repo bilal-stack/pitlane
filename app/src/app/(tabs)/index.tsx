@@ -9,6 +9,7 @@ import { useSettings } from '../../state/settings';
 import { lastAdapter, useConnection } from '../../state/connection';
 import type { AdapterDevice } from '../../transport/types';
 import { useTrips } from '../../state/trips';
+import { useLogger } from '../../state/logger';
 import { useLiveData } from '../../state/useLiveData';
 import { Button, Card, Chip, Icon, IconButton, Row, Screen, T } from '../../ui/components';
 import type { IconName } from '../../ui/icons';
@@ -23,6 +24,7 @@ export default function Home() {
   const { status, info, vin, lastScan, adapter, reconnecting, connect, scan } = useConnection();
   const live = useLiveData(status === 'connected' ? TILES : []);
   const { recording } = useTrips();
+  const { recording: logging } = useLogger();
   const { units } = useSettings();
   const { current } = useGarage();
   const [scanning, setScanning] = useState(false);
@@ -51,6 +53,12 @@ export default function Home() {
       {recording && (
         <Pressable accessibilityRole="button" onPress={() => router.push('/(tabs)/trips')}>
           <Chip dot tone="danger" label={`Recording trip · ${toDistance(recording.stats.distanceKm, units).toFixed(1)} ${distanceUnit(units)}`} />
+        </Pressable>
+      )}
+
+      {logging && (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/logger')}>
+          <Chip dot tone="danger" label={`Recording log · ${logging.rowCount.toLocaleString('en-US')} rows`} />
         </Pressable>
       )}
 

@@ -45,6 +45,8 @@ It is built because the good OBD apps charge for the basics. Pitlane does them f
 - Every sensor the car reports, with a sparkline each.
 - Graph: up to four sensors at once over 30 s, 60 s or 5 min, with min, average and max.
 - HUD mode: speed, revs and coolant, mirrored for reading off the windscreen at night.
+- Data logger: record up to eight sensors about once a second, for up to two hours, while you
+  use the rest of the app; export each log as CSV for a spreadsheet.
 
 **Driving**
 - Trips: distance, time, average and top speed, fuel used, economy and cost (from MAF or the
@@ -107,6 +109,7 @@ app/src/obd/            ELM327 protocol, response parsing, PIDs, fault codes, un
 app/src/transport/      Bluetooth Classic, BLE and the demo car
 app/src/state/          connection, trips, garage, service and settings
 app/src/trips/          trip maths and storage
+app/src/logs/           the data logger
 app/src/perf/           performance timing
 app/src/report/         health score and the PDF report
 app/src/service/        service reminders

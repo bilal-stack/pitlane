@@ -1,12 +1,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Share, View } from 'react-native';
+import { View } from 'react-native';
 import { distanceUnit, economyText, economyUnit, speedUnit, toDistance, toSpeed } from '../../obd/units';
 import { useSettings } from '../../state/settings';
 import { useTrips } from '../../state/trips';
 import { formatDuration, samplesToCsv } from '../../trips/tripMath';
 import { Button, Card, Notice, Row, Screen, Sparkline, T } from '../../ui/components';
 import { money } from '../../ui/money';
+import { shareCsv } from '../../ui/shareCsv';
+import { stampedName } from '../../logs/logMath';
 import { C, F } from '../../ui/theme';
 
 export default function TripDetail() {
@@ -23,15 +25,8 @@ export default function TripDetail() {
 
   const exportCsv = async () => {
     const csv = samplesToCsv(trip.samples, trip.fuel);
-    const name = `trip-${when.toISOString().slice(0, 16).replace(/[:T]/g, '-')}.csv`;
-    if (Platform.OS === 'web') {
-      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      const a = document.createElement('a');
-      a.href = url; a.download = name; a.click();
-      URL.revokeObjectURL(url);
-    } else {
-      await Share.share({ title: name, message: csv }).catch(() => undefined);
-    }
+    const name = stampedName('trip', trip.startedAt);
+    await shareCsv(name, csv).catch(() => undefined);
   };
 
   const stats: [string, string][] = [

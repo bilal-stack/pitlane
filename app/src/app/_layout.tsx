@@ -12,6 +12,7 @@ import { GarageProvider } from '../state/garage';
 import { ServiceProvider } from '../state/service';
 import { SettingsProvider } from '../state/settings';
 import { TripProvider } from '../state/trips';
+import { LoggerProvider } from '../state/logger';
 import { useSettings } from '../state/settings';
 import { useScreenOn } from '../ui/useScreenOn';
 import { C } from '../ui/theme';
@@ -33,11 +34,13 @@ export default function RootLayout() {
         <GarageProvider>
         <CodeHistoryProvider>
         <TripProvider>
+        <LoggerProvider>
         <ServiceProvider>
           <ScreenOnWhileConnected />
           <StatusBar style="light" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'fade' }} />
         </ServiceProvider>
+        </LoggerProvider>
         </TripProvider>
         </CodeHistoryProvider>
         </GarageProvider>
