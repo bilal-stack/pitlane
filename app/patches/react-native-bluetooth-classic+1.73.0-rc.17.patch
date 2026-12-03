@@ -1,0 +1,17 @@
+diff --git a/node_modules/react-native-bluetooth-classic/android/build.gradle b/node_modules/react-native-bluetooth-classic/android/build.gradle
+index 0daf907..af571a9 100644
+--- a/node_modules/react-native-bluetooth-classic/android/build.gradle
++++ b/node_modules/react-native-bluetooth-classic/android/build.gradle
+@@ -23,6 +23,12 @@ android {
+         namespace = "kjd.reactnative.bluetooth"
+     }
+     
++    // Pitlane patch: the receivers use BuildConfig.DEBUG, and AGP 8+ no longer
++    // generates BuildConfig for libraries unless asked.
++    buildFeatures {
++        buildConfig true
++    }
++
+     compileSdkVersion getExtOrDefault('compileSdkVersion', 34)
+     buildToolsVersion getExtOrDefault('buildToolsVersion', "34.0.0")
+ 
