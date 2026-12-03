@@ -1,9 +1,10 @@
 import { useScreenOn } from '../ui/useScreenOn';
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import Svg, { Line, Path } from 'react-native-svg';
 import { PIDS } from '../obd/pids';
+import { appendPoint, seriesPath, seriesStats, windowOf, type Point } from '../obd/series';
 import { display } from '../obd/units';
 import { useConnection } from '../state/connection';
 import { useSettings } from '../state/settings';
@@ -16,8 +17,6 @@ const WINDOWS = [30, 60, 300];
 const MAX_SERIES = 4;
 const W = 288, H = 200;
 
-interface Point { t: number; v: Record<number, number | null> }
-
 // No ads here: it can be watched while driving.
 export default function Graph() {
   useScreenOn();
@@ -29,28 +28,25 @@ export default function Graph() {
   const [pids, setPids] = useState<number[]>(initial.slice(0, MAX_SERIES));
   const [win, setWin] = useState(1);
   const [paused, setPaused] = useState(false);
-  const [, force] = useState(0);
-  const buffer = useRef<Point[]>([]);
-  const { values } = useLiveData(status === 'connected' ? pids : []);
+  const [buffer, setBuffer] = useState<{ points: Point[]; seen: number }>({ points: [], seen: 0 });
+  const { values, at } = useLiveData(status === 'connected' ? pids : []);
 
-  // One point per read cycle, kept for the longest window.
-  useEffect(() => {
-    if (paused || !Object.keys(values).length) return;
-    const now = Date.now();
-    buffer.current.push({ t: now, v: { ...values } });
-    const cutoff = now - WINDOWS[WINDOWS.length - 1] * 1000;
-    while (buffer.current.length && buffer.current[0].t < cutoff) buffer.current.shift();
-    force((n) => n + 1);
-  }, [values, paused]);
+  // One point per finished read cycle, kept for the longest window. Added while rendering (not in
+  // an effect), so the new point is drawn in the same pass that received it.
+  if (at !== buffer.seen) {
+    setBuffer({
+      seen: at,
+      points: paused || !at ? buffer.points : appendPoint(buffer.points, { t: at, v: { ...values } }, WINDOWS[WINDOWS.length - 1] * 1000),
+    });
+  }
 
   const toggle = (pid: number) => setPids((prev) =>
     prev.includes(pid) ? prev.filter((p) => p !== pid) : prev.length >= MAX_SERIES ? prev : [...prev, pid]);
 
   if (status !== 'connected') return <Screen title="Graph" back><Notice text="Connect to your car to graph live data." /></Screen>;
 
-  const end = buffer.current.length ? buffer.current[buffer.current.length - 1].t : Date.now();
-  const start = end - WINDOWS[win] * 1000;
-  const shown = buffer.current.filter((p) => p.t >= start);
+  const view = windowOf(buffer.points, WINDOWS[win] * 1000);
+  const shown = view?.shown ?? [];
 
   return (
     <Screen title="Graph" back actions={<IconButton name={paused ? 'refresh' : 'pause'} label={paused ? 'Resume' : 'Pause'} onPress={() => setPaused(!paused)} />}>
@@ -58,13 +54,9 @@ export default function Graph() {
       <Card>
         <Svg width={W} height={H}>
           {[0, 1, 2, 3, 4].map((i) => <Line key={i} x1={0} x2={W} y1={(i * H) / 4} y2={(i * H) / 4} stroke={C.border} strokeDasharray="3 5" />)}
-          {pids.map((pid, i) => {
-            const pts = shown.map((p) => ({ t: p.t, v: p.v[pid] })).filter((p): p is { t: number; v: number } => p.v != null);
-            if (pts.length < 2) return null;
-            // Each series is scaled to its own range so four different units fit one chart.
-            const lo = Math.min(...pts.map((p) => p.v)), hi = Math.max(...pts.map((p) => p.v)), span = hi - lo || 1;
-            const d = pts.map((p, j) => `${j ? 'L' : 'M'}${(((p.t - start) / (end - start)) * W).toFixed(1)} ${(H - 4 - ((p.v - lo) / span) * (H - 8)).toFixed(1)}`).join(' ');
-            return <Path key={pid} d={d} stroke={SERIES_COLORS[i]} strokeWidth={2.5} fill="none" strokeLinejoin="round" />;
+          {view && pids.map((pid, i) => {
+            const d = seriesPath(view.shown, pid, view.start, view.end, W, H);
+            return d && <Path key={pid} d={d} stroke={SERIES_COLORS[i]} strokeWidth={2.5} fill="none" strokeLinejoin="round" />;
           })}
         </Svg>
         <Row style={{ justifyContent: 'space-between', marginTop: 6 }}>
@@ -74,7 +66,7 @@ export default function Graph() {
       </Card>
       {pids.map((pid, i) => {
         const def = PIDS.get(pid)!;
-        const vals = shown.map((p) => p.v[pid]).filter((v): v is number => v != null);
+        const { min, avg, max } = seriesStats(shown, pid);
         const stat = (v: number | undefined) => display(def, v, units).text;
         const cur = display(def, values[pid], units);
         return (
@@ -87,7 +79,7 @@ export default function Graph() {
               <T style={{ fontFamily: F.monoBold, fontSize: 18 }}>{cur.text} <T v="small" style={{ fontFamily: F.mono }}>{cur.unit}</T></T>
             </Row>
             <Row style={{ marginTop: 8, gap: 24 }}>
-              {([['Min', vals.length ? Math.min(...vals) : undefined], ['Avg', vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : undefined], ['Max', vals.length ? Math.max(...vals) : undefined]] as const).map(([k, v]) => (
+              {([['Min', min], ['Avg', avg], ['Max', max]] as const).map(([k, v]) => (
                 <View key={k}><T v="small" style={{ fontSize: 11 }}>{k}</T><T style={{ fontFamily: F.mono, fontSize: 13 }}>{stat(v)}</T></View>
               ))}
             </Row>
