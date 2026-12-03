@@ -47,6 +47,9 @@ It is built because the good OBD apps charge for the basics. Pitlane does them f
 - HUD mode: speed, revs and coolant, mirrored for reading off the windscreen at night.
 - Data logger: record up to eight sensors about once a second, for up to two hours, while you
   use the rest of the app; export each log as CSV for a spreadsheet.
+- Alerts: set a limit on any sensor (engine running hot, battery voltage low, high revs…).
+  While the app is open and connected, the phone buzzes and a banner shows on every screen when
+  a reading stays past it for three seconds; a log keeps the worst reading and how long it lasted.
 
 **Driving**
 - Trips: distance, time, average and top speed, fuel used, economy and cost (from MAF or the

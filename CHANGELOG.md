@@ -6,6 +6,8 @@ first one.
 ## Unreleased
 
 ### Added
+- Alerts: limits on any sensor, with five ready-made ones, a buzz and a banner on every screen
+  when a reading stays past its limit, and a log of each alert's worst reading and length.
 - Data logger: record up to eight sensors about once a second, keep recording while using other
   screens, and export each log as CSV.
 - Adapter check: tells STN chips, adapters that behave like a genuine ELM327, and copies apart,

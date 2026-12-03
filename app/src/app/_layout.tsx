@@ -13,6 +13,8 @@ import { ServiceProvider } from '../state/service';
 import { SettingsProvider, useSettings } from '../state/settings';
 import { TripProvider } from '../state/trips';
 import { LoggerProvider } from '../state/logger';
+import { AlertsProvider } from '../state/alerts';
+import { AlertBanner } from '../ui/AlertBanner';
 import { useScreenOn } from '../ui/useScreenOn';
 import { C } from '../ui/theme';
 
@@ -34,11 +36,14 @@ export default function RootLayout() {
         <CodeHistoryProvider>
         <TripProvider>
         <LoggerProvider>
+        <AlertsProvider>
         <ServiceProvider>
           <ScreenOnWhileConnected />
           <StatusBar style="light" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'fade' }} />
+          <AlertBanner />
         </ServiceProvider>
+        </AlertsProvider>
         </LoggerProvider>
         </TripProvider>
         </CodeHistoryProvider>
