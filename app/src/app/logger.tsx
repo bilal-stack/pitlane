@@ -9,11 +9,13 @@ import { useSettings } from '../state/settings';
 import { formatDuration } from '../trips/tripMath';
 import { Button, Card, Notice, Row, Screen, T } from '../ui/components';
 import { shareCsv } from '../ui/shareCsv';
+import { useNow } from '../ui/useNow';
 import { C, F } from '../ui/theme';
 
 const when = (ms: number) => new Date(ms).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 export default function Logger() {
+  const now = useNow();
   const { status, info } = useConnection();
   const { units, dashboardTiles } = useSettings();
   const { logs, recording, endReason, start, stop, remove, load } = useLogger();
@@ -62,7 +64,7 @@ export default function Logger() {
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: C.danger }} />
               <T v="heading">Recording</T>
             </Row>
-            <T style={{ fontFamily: F.monoBold, fontSize: 18 }}>{formatDuration((Date.now() - recording.startedAt) / 1000)}</T>
+            <T style={{ fontFamily: F.monoBold, fontSize: 18 }}>{formatDuration((now - recording.startedAt) / 1000)}</T>
           </Row>
           <T v="small" style={{ marginTop: 4 }}>
             {recording.rowCount.toLocaleString('en-US')} rows · {recording.rate.toFixed(1)} a second · stops by itself after {MAX_ROWS / 3600} hours

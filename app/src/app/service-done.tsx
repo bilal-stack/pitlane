@@ -16,7 +16,7 @@ export default function ServiceDone() {
   const { prefs } = useTrips();
   const item = items.find((i) => i.id === itemId) ?? null;
   const [name, setName] = useState(item?.name ?? '');
-  const [date, setDate] = useState(formatDate(Date.now()));
+  const [date, setDate] = useState(() => formatDate(Date.now()));
   const [km, setKm] = useState(odo != null ? String(Math.round(toDistance(odo, units))) : '');
   const [cost, setCost] = useState('');
   const [note, setNote] = useState('');

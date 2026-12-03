@@ -10,6 +10,7 @@ import { formatDuration } from '../../trips/tripMath';
 import { Button, Card, Chip, Icon, Notice, Row, Screen, Segmented, Sparkline, T } from '../../ui/components';
 import { money, parsePrice } from '../../ui/money';
 import { C, F } from '../../ui/theme';
+import { useNow } from '../../ui/useNow';
 
 const dayLabel = (ms: number) => {
   const d = new Date(ms), today = new Date();
@@ -24,6 +25,7 @@ export default function Trips() {
   const { status } = useConnection();
   const { trips, prefs, recording, start, stop, setPrefs } = useTrips();
   const { units } = useSettings();
+  const now = useNow();
   const du = distanceUnit(units);
   const [note, setNote] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
@@ -50,7 +52,7 @@ export default function Trips() {
         <Card tone="selected">
           <Row style={{ justifyContent: 'space-between' }}>
             <Chip dot tone="danger" label="Recording" />
-            <T v="small">{formatDuration((Date.now() - recording.startedAt) / 1000)}</T>
+            <T v="small">{formatDuration((now - recording.startedAt) / 1000)}</T>
           </Row>
           <Row style={{ marginTop: 12, justifyContent: 'space-between' }}>
             <Stat value={toDistance(recording.stats.distanceKm, units).toFixed(1)} unit={du} />

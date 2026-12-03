@@ -10,17 +10,19 @@ import { useTrips } from '../state/trips';
 import { Button, Card, Chip, Field, Row, Screen, T } from '../ui/components';
 import { money } from '../ui/money';
 import { C, F } from '../ui/theme';
+import { useNow } from '../ui/useNow';
 
 export default function Service() {
   const { items, records, odo, addReading, removeRecord } = useService();
   const { current } = useGarage();
   const { units } = useSettings();
   const { prefs } = useTrips();
+  const now = useNow(60_000);
   const [editingOdo, setEditingOdo] = useState(false);
   const [odoText, setOdoText] = useState('');
   const [odoError, setOdoError] = useState<string | null>(null);
   const dist = (km: number) => `${Math.round(toDistance(km, units)).toLocaleString('en-US')} ${distanceUnit(units)}`;
-  const list = byUrgency(items, odo, Date.now());
+  const list = byUrgency(items, odo, now);
 
   const saveOdo = () => {
     const v = parseWhole(odoText);
