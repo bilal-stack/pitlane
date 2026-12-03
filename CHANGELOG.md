@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to Pitlane. The app has not had a store release yet; versions start with the
+first one.
+
+## Unreleased
+
+### Added
+- Data logger: record up to eight sensors about once a second, keep recording while using other
+  screens, and export each log as CSV.
+- Adapter check: tells STN chips, adapters that behave like a genuine ELM327, and copies apart,
+  using only read-only commands.
+- Reconnection: one tap to reconnect to the last adapter, and automatic retries (four, over about
+  half a minute) when the link drops by itself.
+- On-board test results (Mode 06) with limits and pass or fail, engine computer name, calibration
+  IDs and verification numbers (Mode 09), and fault code history per car.
+- Continuous integration: typecheck, lint and tests on every push and pull request.
+- End-to-end tests of the ELM327 session against the demo car, runnable offline.
+
+### Changed
+- Trip and log exports share a file through the share sheet instead of putting the CSV in the
+  share message (Android limits how much one share can carry), and are named by local time.
+
+### Fixed
+- The demo car ignored a clock given to it, so tests could not move it through its drive.
+- Two quick changes to the garage could each read the garage as it was before the other.
+- The Android build: `react-native-bluetooth-classic` now generates its BuildConfig (patched).
+
+## First version (2026-12-03)
+
+Connection over Bluetooth Classic and BLE, fault codes with descriptions and freeze frame, clear
+codes, emissions readiness, VIN, dashboard, all sensors, graph, HUD mode, trips with fuel and
+cost, performance timing, health report as PDF, service reminders, garage, units and the demo
+car.

@@ -83,8 +83,9 @@ Requires Node.js 20 or newer.
 cd app
 npm install          # also applies the patch in app/patches (see below)
 npm run web          # the app in a browser, with the demo car
-npm test             # unit tests (OBD parsing, trips, performance, health, service, garage)
+npm test             # unit tests, and the adapter protocol against the demo car; offline
 npm run typecheck
+npm run lint
 ```
 
 Bluetooth needs a real Android device. The app uses native modules, so Expo Go cannot run it;
@@ -116,7 +117,8 @@ app/src/service/        service reminders
 app/src/ui/             theme and shared components
 ```
 
-Built with Expo (React Native) and TypeScript.
+Built with Expo (React Native) and TypeScript. CI runs the typecheck, lint and tests on every
+push. See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 
