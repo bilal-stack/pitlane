@@ -8,7 +8,11 @@ import { C, F } from '../ui/theme';
 export default function Vehicle() {
   const { vin, info, adapter, elm, status } = useConnection();
   const [volt, setVolt] = useState<number | null>(info?.voltage ?? null);
-  useEffect(() => { elm?.readVoltage().then(setVolt); }, [elm]);
+  const [ecu, setEcu] = useState<{ ecuName: string | null; calIds: string[]; cvns: string[] } | null>(null);
+  useEffect(() => {
+    // One after the other: the adapter answers one command at a time anyway.
+    elm?.readVoltage().then(setVolt).then(() => elm.readEcuInfo()).then(setEcu).catch(() => setEcu({ ecuName: null, calIds: [], cvns: [] }));
+  }, [elm]);
 
   if (status !== 'connected') return <Screen title="Vehicle" back><Notice text="Connect to your car to read its details." /></Screen>;
 
@@ -33,7 +37,14 @@ export default function Vehicle() {
         </Row>
         <T style={{ fontFamily: F.monoBold, marginTop: 14 }}>{vin ?? 'VIN not reported by this car'}</T>
       </Card>
-      <T v="label">Adapter</T>
+      <T v="label">Engine computer</T>
+      {ecu ? rows([
+        ['Name', ecu.ecuName],
+        ...ecu.calIds.map((id, i): [string, string] => [ecu.calIds.length > 1 ? `Calibration ID ${i + 1}` : 'Calibration ID', id]),
+        ...ecu.cvns.map((c, i): [string, string] => [ecu.cvns.length > 1 ? `Verification no. ${i + 1}` : 'Verification no.', c]),
+      ]) : <T v="small">Reading…</T>}
+      {ecu && !ecu.ecuName && !ecu.calIds.length && !ecu.cvns.length && <T v="small">This car does not report its software details.</T>}
+      <T v="label" style={{ marginTop: 8 }}>Adapter</T>
       {rows([['Name', adapter?.name], ['Chip', info?.version], ['Voltage at the port', volt ? `${volt.toFixed(1)} V` : null], ['Sensors supported', String(info?.supported.length ?? 0)]])}
       <T v="small" style={{ marginTop: 8 }}>Many cheap adapters report v1.5 or v2.1 but support fewer commands. If something is missing, the adapter may be the cause.</T>
     </Screen>

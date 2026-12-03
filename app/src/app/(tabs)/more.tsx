@@ -15,6 +15,7 @@ export default function More() {
       <ListRow icon="report" title="Health report" sub="A score and a PDF to share" onPress={() => router.push('/report')} />
       <ListRow icon="wrench" title="Service" sub="Reminders and a log of work done" onPress={() => router.push('/service')} />
       <ListRow icon="shield" title="Emissions readiness" sub="Is the car ready for an inspection?" onPress={() => router.push('/readiness')} />
+      <ListRow icon="check" title="On-board tests" sub="The car's own self-test results" onPress={() => router.push('/tests')} />
       <ListRow icon="info" title="Vehicle info" sub="VIN, protocol and adapter" onPress={() => router.push('/vehicle')} last />
       <T v="label" style={{ marginTop: 8 }}>App</T>
       <ListRow icon="car" iconColor={C.muted} title="Garage" sub="Your cars" onPress={() => router.push('/garage')} />

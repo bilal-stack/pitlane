@@ -1,4 +1,6 @@
 import type { Transport } from '../transport/types';
+import { parseMode06, supportedMids, type Mode06Test } from './mode06';
+import { parseCalIds, parseCvns, parseEcuName } from './mode09';
 import { DTC_MODES, parseDtcs, parseReadiness, parseVin, type DtcKind } from './dtc';
 import { ElmError, parseResponse, primary, PROTOCOL_NAMES, protocolKind, type ProtocolKind } from './parse';
 import { decodePid, hex2, supportedFromBitmask } from './pids';
@@ -138,6 +140,37 @@ export class Elm327 {
 
   async readReadiness() {
     return parseReadiness(await this.request('0101').catch(() => null));
+  }
+
+  /**
+   * Mode 06 test results, or null on the older protocols, whose Mode 06 format is
+   * manufacturer-specific. An empty list means the car reports no tests yet.
+   */
+  async readMode06(): Promise<Mode06Test[] | null> {
+    if (this.kind === 'legacy') return null;
+    const mids: number[] = [];
+    for (let base = 0x00; base <= 0xe0; base += 0x20) {
+      const r = supportedMids(base, await this.request('06' + hex2(base)).catch(() => null));
+      mids.push(...r.mids);
+      if (!r.more) break;
+    }
+    const tests: Mode06Test[] = [];
+    for (const mid of mids) {
+      const answer = await this.request('06' + hex2(mid), 4000).catch(() => null);
+      tests.push(...parseMode06(answer).filter((t) => t.mid === mid));
+    }
+    return tests;
+  }
+
+  /** ECU name, calibration IDs and verification numbers; each null/empty when not reported. */
+  async readEcuInfo(): Promise<{ ecuName: string | null; calIds: string[]; cvns: string[] }> {
+    const ask = (pid: string) => this.request('09' + pid, 6000).catch(() => null);
+    const kind = this.kind;
+    return {
+      ecuName: parseEcuName(await ask('0A'), kind),
+      calIds: parseCalIds(await ask('04'), kind),
+      cvns: parseCvns(await ask('06'), kind),
+    };
   }
 
   async readVoltage(): Promise<number | null> {

@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ConnectionProvider, useConnection } from '../state/connection';
+import { CodeHistoryProvider } from '../state/codeHistory';
 import { GarageProvider } from '../state/garage';
 import { ServiceProvider } from '../state/service';
 import { SettingsProvider } from '../state/settings';
@@ -30,6 +31,7 @@ export default function RootLayout() {
       <SettingsProvider>
       <ConnectionProvider>
         <GarageProvider>
+        <CodeHistoryProvider>
         <TripProvider>
         <ServiceProvider>
           <ScreenOnWhileConnected />
@@ -37,6 +39,7 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'fade' }} />
         </ServiceProvider>
         </TripProvider>
+        </CodeHistoryProvider>
         </GarageProvider>
       </ConnectionProvider>
       </SettingsProvider>

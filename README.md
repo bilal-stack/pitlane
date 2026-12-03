@@ -28,8 +28,13 @@ It is built because the good OBD apps charge for the basics. Pitlane does them f
   likely causes. Manufacturer-specific codes are recognised as such.
 - Freeze frame: the sensor values at the moment a code was set.
 - Clear codes, with a warning about what it resets.
+- Code history per car: when each code first appeared, when it went, and whether it keeps
+  coming back after being cleared.
 - Emissions readiness: which self-tests have finished, for petrol and diesel.
-- Vehicle info: VIN, model year and make, protocol and adapter.
+- On-board tests (Mode 06): the car's own self-test results for O2 sensors, catalyst, EGR,
+  EVAP and misfires, each with its limits and a pass or fail. CAN cars (2008 on in most markets).
+- Vehicle info: VIN, model year and make, engine computer name, calibration IDs and
+  verification numbers, protocol and adapter.
 
 **Live data**
 - Dashboard with an RPM gauge, speed and six gauges you choose and order.
@@ -55,7 +60,7 @@ It is built because the good OBD apps charge for the basics. Pitlane does them f
 location; Android 11 and older only ask for it because they require it to search for Bluetooth
 devices.
 
-**Planned:** Mode 06 on-board test results, ECU calibration IDs, a home-screen widget, and
+**Planned:** a home-screen widget, automatic reconnection, and
 banner ads on the parked screens only (never on the driving screens), with a one-time purchase to
 remove them. See [SPEC.md](SPEC.md).
 

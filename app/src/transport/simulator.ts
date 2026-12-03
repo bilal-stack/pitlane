@@ -84,6 +84,39 @@ export class SimulatedElm implements Transport {
     return (this.headers ? '7E8 ' : '') + pci.map(hex2).join(' ');
   }
 
+  /** An answer of any length, split into ISO-TP frames the way a CAN ECU sends it. */
+  private multi(bytes: number[]): string {
+    if (bytes.length <= 7) return this.frame(bytes);
+    const h = this.headers ? '7E8 ' : '';
+    const lines = [h + [0x10 | (bytes.length >> 8), bytes.length & 0xff, ...bytes.slice(0, 6)].map(hex2).join(' ')];
+    for (let i = 6, seq = 1; i < bytes.length; i += 7, seq++) {
+      const chunk = bytes.slice(i, i + 7);
+      while (chunk.length < 7) chunk.push(0x00);
+      lines.push(h + [0x20 | (seq & 0x0f), ...chunk].map(hex2).join(' '));
+    }
+    return lines.join('\r');
+  }
+
+  /** Mode 06 for the demo car: the catalyst and cylinder 2 fail, matching P0420 and P0300. */
+  private mode06(mid: number): number[] | null {
+    const r = (tid: number, uas: number, v: number, min: number, max: number) =>
+      [mid, tid, uas, v >> 8, v & 0xff, min >> 8, min & 0xff, max >> 8, max & 0xff];
+    const misfires = this.pending.includes('0300') ? 38 : 0;
+    const table: Record<number, number[][]> = {
+      0x01: [r(0x01, 0x0a, 3690, 0, 4096), r(0x02, 0x0a, 1310, 0, 3277), r(0x05, 0x10, 72, 0, 400)],
+      0x02: [r(0x01, 0x0a, 3570, 0, 4096), r(0x02, 0x0a, 1240, 0, 3277)],
+      0x21: [r(0x80, 0x01, this.stored.includes('0420') ? 0x0118 : 0x0060, 0x0000, 0x00d0)],
+      0x31: [r(0x80, 0x9c, 0x10000 - 120, 0x10000 - 600, 600)],
+      0x3b: [r(0x80, 0xfd, 410, 0, 1800)],
+      0xa1: [r(0x0b, 0x24, misfires, 0, 0xffff), r(0x0c, 0x24, misfires, 0, 0xffff)],
+      0xa2: [r(0x0b, 0x24, 0, 0, 20)],
+      0xa3: [r(0x0b, 0x24, misfires, 0, 20)],
+      0xa4: [r(0x0b, 0x24, 1, 0, 20)],
+      0xa5: [r(0x0b, 0x24, 0, 0, 20)],
+    };
+    return table[mid]?.flat() ?? null;
+  }
+
   private dtcFrame(reply: number, codes: string[]) {
     const bytes = [reply, codes.length];
     for (const c of codes) bytes.push(parseInt(c.slice(0, 2), 16), parseInt(c.slice(2), 16));
@@ -106,6 +139,23 @@ export class SimulatedElm implements Transport {
     if (c === '0902') {
       return ['7E8 10 14 49 02 01 57 56 57', '7E8 21 5A 5A 5A 41 55 5A 47', '7E8 22 57 31 32 33 34 35 36'].join('\r');
     }
+    if (/^06[0-9A-F]{2}$/.test(c)) {
+      const mid = parseInt(c.slice(2), 16);
+      if (mid % 0x20 === 0) {
+        // Supported monitors: 01 02 | 21 31 3B | A1-A5, with "more" bits to walk through.
+        const sets: Record<number, number[]> = { 0x00: [0x01, 0x02, 0x20], 0x20: [0x21, 0x31, 0x3b, 0x40], 0x40: [0x60], 0x60: [0x80], 0x80: [0xa0], 0xa0: [0xa1, 0xa2, 0xa3, 0xa4, 0xa5] };
+        const set = sets[mid];
+        if (!set) return 'NO DATA';
+        const bits = [0, 0, 0, 0];
+        for (const m of set) { const i = m - mid - 1; bits[i >> 3] |= 0x80 >> (i & 7); }
+        return this.frame([0x46, mid, ...bits]);
+      }
+      const data = this.mode06(mid);
+      return data ? this.multi([0x46, ...data]) : 'NO DATA';
+    }
+    if (c === '0904') return this.multi([0x49, 0x04, 0x01, ...[...'03L906018JK'].map((x) => x.charCodeAt(0)), 0, 0, 0, 0, 0]);
+    if (c === '0906') return this.frame([0x49, 0x06, 0x01, 0x4f, 0x2a, 0x91, 0x0c]);
+    if (c === '090A') return this.multi([0x49, 0x0a, 0x01, ...[...'ECM\0-EngineControl'].map((x) => (x === '\0' ? 0 : x.charCodeAt(0))), 0]);
     if (/^01[0-9A-F]{2}$/.test(c)) {
       const pid = parseInt(c.slice(2), 16);
       const data = this.pidData(pid);

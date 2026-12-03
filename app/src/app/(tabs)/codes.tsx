@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import type { DtcKind } from '../../obd/dtc';
 import { dtcInfo, SEVERITY_ADVICE } from '../../obd/dtcInfo';
+import { pastCodes } from '../../codes/history';
+import { useCodeHistory } from '../../state/codeHistory';
 import { useConnection } from '../../state/connection';
 import { Button, Card, Chip, Icon, IconButton, Notice, Row, Screen, T } from '../../ui/components';
 import { C, F } from '../../ui/theme';
@@ -16,6 +18,9 @@ export default function Codes() {
   const [confirm, setConfirm] = useState(false);
   const [clearedMsg, setClearedMsg] = useState<string | null>(null);
   const connected = status === 'connected';
+  const history = useCodeHistory();
+  const past = pastCodes(history);
+  const day = (at: number) => new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
   const rescan = async () => { setBusy(true); setClearedMsg(null); await scan(); setBusy(false); };
   const doClear = async () => {
@@ -65,6 +70,11 @@ export default function Codes() {
                   </Row>
                   <T style={{ marginTop: 6 }}>{info.title}</T>
                   <T v="small" style={{ marginTop: 4 }}>{SEVERITY_ADVICE[info.severity].split(' · ')[0]} · tap for causes</T>
+                  {(() => {
+                    const h = history.find((x) => x.code === code);
+                    if (!h || (h.times < 2 && h.firstSeen === lastScan?.at)) return null;
+                    return <T v="small" style={{ marginTop: 2, color: h.times > 1 ? C.accent : C.muted }}>{h.times > 1 ? `Back again: seen ${h.times} separate times since ${day(h.firstSeen)}` : `First seen ${day(h.firstSeen)}`}</T>;
+                  })()}
                 </Card>
               );
             })}
@@ -74,6 +84,22 @@ export default function Codes() {
               <Button label="Clear codes" kind="dangerGhost" small disabled={busy || all.length === 0} onPress={() => setConfirm(true)} style={{ flex: 1 }} />
             </Row>
             <Notice text="Clearing turns off the check engine light but does not fix the fault. Fix the cause first, or the code comes back." />
+          </>
+        )}
+        {past.length > 0 && (
+          <>
+            <T v="label" style={{ marginTop: 8 }}>History</T>
+            {past.map((h) => (
+              <Pressable key={h.code} accessibilityRole="button" onPress={() => router.push({ pathname: '/code/[code]', params: { code: h.code, kind: h.kind } })}>
+                <Row style={{ borderBottomWidth: 1, borderBottomColor: C.border, paddingVertical: 10, alignItems: 'flex-start' }}>
+                  <T style={{ fontFamily: F.monoBold, width: 64 }}>{h.code}</T>
+                  <View style={{ flex: 1 }}>
+                    <T style={{ fontSize: 14 }} numberOfLines={1}>{dtcInfo(h.code).title}</T>
+                    <T v="small">{day(h.firstSeen)} – gone {day(h.goneAt ?? h.lastSeen)}{h.times > 1 ? ` · ${h.times} times` : ''}</T>
+                  </View>
+                </Row>
+              </Pressable>
+            ))}
           </>
         )}
       </Screen>
