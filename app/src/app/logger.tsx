@@ -8,7 +8,7 @@ import { useLogger } from '../state/logger';
 import { useSettings } from '../state/settings';
 import { formatDuration } from '../trips/tripMath';
 import { Button, Card, Notice, Row, Screen, T } from '../ui/components';
-import { shareCsv } from '../ui/shareCsv';
+import { shareCsv } from '../ui/shareFile';
 import { useNow } from '../ui/useNow';
 import { C, F } from '../ui/theme';
 

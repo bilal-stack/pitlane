@@ -7,7 +7,7 @@ import { useTrips } from '../../state/trips';
 import { formatDuration, samplesToCsv } from '../../trips/tripMath';
 import { Button, Card, Notice, Row, Screen, Sparkline, T } from '../../ui/components';
 import { money } from '../../ui/money';
-import { shareCsv } from '../../ui/shareCsv';
+import { shareCsv } from '../../ui/shareFile';
 import { stampedName } from '../../logs/logMath';
 import { C, F } from '../../ui/theme';
 
@@ -16,6 +16,7 @@ export default function TripDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { allTrips: trips, remove } = useTrips();
   const [confirm, setConfirm] = useState(false);
+  const [exportError, setExportError] = useState(false);
   const trip = trips.find((t) => t.id === id);
 
   if (!trip) return <Screen title="Trip" back><Notice text="This trip is no longer on this phone." /></Screen>;
@@ -26,7 +27,8 @@ export default function TripDetail() {
   const exportCsv = async () => {
     const csv = samplesToCsv(trip.samples, trip.fuel);
     const name = stampedName('trip', trip.startedAt);
-    await shareCsv(name, csv).catch(() => undefined);
+    setExportError(false);
+    await shareCsv(name, csv).catch(() => setExportError(true));
   };
 
   const stats: [string, string][] = [
@@ -60,6 +62,7 @@ export default function TripDetail() {
       </Card>
       {s.litres == null && <Notice text="This car reports neither air flow nor fuel rate, so fuel used cannot be worked out." />}
       {s.litres != null && trip.pricePerLitre == null && <Notice text="Set a fuel price on the Trips tab to see what each trip costs." />}
+      {exportError && <Notice tone="danger" text="Could not export the trip." />}
       <Row>
         <Button label="Export CSV" kind="ghost" small onPress={exportCsv} style={{ flex: 1 }} />
         {confirm

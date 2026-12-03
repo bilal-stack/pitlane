@@ -69,6 +69,9 @@ The full list in plain words, for testers and the store listing, is in [FEATURES
   book.
 - Units: km or miles, °C or °F, kPa, bar or psi, L/100 km or UK mpg.
 
+**Your data:** back up everything to one file and restore it on a new phone (Settings →
+Backup).
+
 **Privacy:** no account, no cloud. Everything stays on the phone. The app never reads your
 location; Android 11 and older only ask for it because they require it to search for Bluetooth
 devices.

@@ -6,6 +6,8 @@ first one.
 ## Unreleased
 
 ### Added
+- Backup and restore: everything in one file, shared through the share sheet, and restored on a
+  new phone after showing what will be replaced.
 - Fuel log: fill-ups per car, real consumption from full tank to full tank, cost per distance,
   spending this month, and a check of the trips' fuel estimate against the pump.
 - FEATURES.md: everything the app does, in plain words.
@@ -23,6 +25,7 @@ first one.
 - End-to-end tests of the ELM327 session against the demo car, runnable offline.
 
 ### Changed
+- A failed trip export now says so instead of doing nothing.
 - Trip and log exports share a file through the share sheet instead of putting the CSV in the
   share message (Android limits how much one share can carry), and are named by local time.
 - The trip and data-logger recording clocks tick every second on their own.

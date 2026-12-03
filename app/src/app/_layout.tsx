@@ -15,6 +15,7 @@ import { TripProvider } from '../state/trips';
 import { LoggerProvider } from '../state/logger';
 import { AlertsProvider } from '../state/alerts';
 import { FuelProvider } from '../state/fuel';
+import { DataRoot } from '../state/dataRoot';
 import { AlertBanner } from '../ui/AlertBanner';
 import { useScreenOn } from '../ui/useScreenOn';
 import { C } from '../ui/theme';
@@ -31,6 +32,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
+      <DataRoot>
       <SettingsProvider>
       <ConnectionProvider>
         <GarageProvider>
@@ -53,6 +55,7 @@ export default function RootLayout() {
         </GarageProvider>
       </ConnectionProvider>
       </SettingsProvider>
+      </DataRoot>
     </SafeAreaProvider>
   );
 }

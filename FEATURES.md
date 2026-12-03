@@ -92,6 +92,14 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
 - **Garage:** several cars, each with its own trips, service book and code history. The app
   recognises a car by its VIN when you plug in, and adds it the first time.
 
+## Your data
+
+- **Backup:** save everything (cars, trips, fill-ups, service book, code history, data logs,
+  alerts and settings) to one file, and keep it in Google Drive, an email or on a computer.
+- **Restore** on a new phone or after a reset: the app shows what the backup holds and what will
+  be replaced, and asks first. A damaged file, or one that is not a Pitlane backup, is refused
+  whole, never half-restored. The paired adapter is not in the backup: pair it again.
+
 ## Settings
 
 - **Units:** km or miles, °C or °F, kPa, bar or psi, L/100 km or UK mpg. Changing units never
@@ -102,7 +110,8 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
 
 ## Privacy
 
-- No account, no sign-in, no cloud, no tracking.
+- No account, no sign-in, no cloud, no tracking. Your data goes somewhere else only when you
+  save a backup and choose where to put it.
 - The app never reads your location. Android 11 and older only ask for the location permission
   because Android requires it to search for Bluetooth devices.
 
