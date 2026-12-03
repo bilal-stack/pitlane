@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { carName, readinessSummary } from '../../obd/dtc';
 import { PIDS } from '../../obd/pids';
 import { display, distanceUnit, toDistance } from '../../obd/units';
 import { useGarage } from '../../state/garage';
 import { useSettings } from '../../state/settings';
-import { useConnection } from '../../state/connection';
+import { lastAdapter, useConnection } from '../../state/connection';
+import type { AdapterDevice } from '../../transport/types';
 import { useTrips } from '../../state/trips';
 import { useLiveData } from '../../state/useLiveData';
 import { Button, Card, Chip, Icon, IconButton, Row, Screen, T } from '../../ui/components';
@@ -19,12 +20,15 @@ const TILES = [0x0c, 0x05, 0x42, 0x07];
 const batteryOk = (v: number) => (v >= 12.2 && v < 13) || (v >= 13.2 && v <= 15);
 
 export default function Home() {
-  const { status, info, vin, lastScan, adapter, scan } = useConnection();
+  const { status, info, vin, lastScan, adapter, reconnecting, connect, scan } = useConnection();
   const live = useLiveData(status === 'connected' ? TILES : []);
   const { recording } = useTrips();
   const { units } = useSettings();
   const { current } = useGarage();
   const [scanning, setScanning] = useState(false);
+  const [remembered, setRemembered] = useState<AdapterDevice | null>(null);
+  useEffect(() => { lastAdapter().then(setRemembered); }, [status]);
+  const reconnect = () => { if (!remembered) return; router.push('/setup/connecting'); connect(remembered); };
   const connected = status === 'connected';
   const codes = lastScan ? lastScan.codes.stored.length + lastScan.codes.pending.length + lastScan.codes.permanent.length : 0;
   const ready = lastScan?.readiness ? readinessSummary(lastScan.readiness) : null;
@@ -42,7 +46,7 @@ export default function Home() {
       </Row>
       {connected
         ? <Chip dot tone="ok" label={`Connected · ${adapter?.name ?? ''} · ${info?.protocol.replace('ISO 15765-4 ', '') ?? ''}`} />
-        : status === 'lost' ? <Chip dot tone="danger" label="Connection lost" />
+        : status === 'lost' ? <Chip dot tone="danger" label={reconnecting ? `Connection lost · reconnecting (${reconnecting.attempt} of ${reconnecting.of})` : 'Connection lost'} />
         : <Chip dot label="Not connected" />}
       {recording && (
         <Pressable accessibilityRole="button" onPress={() => router.push('/(tabs)/trips')}>
@@ -52,9 +56,16 @@ export default function Home() {
 
       {!connected ? (
         <Card>
-          <T v="heading">Connect to your car</T>
-          <T v="small" style={{ marginTop: 6, marginBottom: 14 }}>Plug in your adapter and turn the ignition on.</T>
-          <Button label="Connect" onPress={() => router.push('/setup/adapter')} />
+          <T v="heading">{status === 'lost' ? 'Connection lost' : 'Connect to your car'}</T>
+          <T v="small" style={{ marginTop: 6, marginBottom: 14 }}>
+            {reconnecting ? 'Trying to reconnect by itself. Check the ignition is on and the adapter is plugged in.' : 'Plug in your adapter and turn the ignition on.'}
+          </T>
+          {remembered ? (
+            <>
+              <Button label={`Reconnect to ${remembered.name}`} onPress={reconnect} />
+              <Button label="Choose another adapter" kind="ghost" small onPress={() => router.push('/setup/adapter')} style={{ marginTop: 8 }} />
+            </>
+          ) : <Button label="Connect" onPress={() => router.push('/setup/adapter')} />}
         </Card>
       ) : (
         <Card>

@@ -21,6 +21,8 @@ It is built because the good OBD apps charge for the basics. Pitlane does them f
 **Connection**
 - Bluetooth Classic (most ELM327 "Bluetooth" dongles) and Bluetooth Low Energy adapters.
 - Automatic protocol detection, CAN 11/29-bit and the older protocols.
+- Remembers your adapter: one tap to reconnect, and if the link drops while you drive it
+  reconnects by itself (four tries over about half a minute).
 - A demo car, so every screen can be tried without an adapter.
 
 **Diagnostics**
@@ -60,7 +62,7 @@ It is built because the good OBD apps charge for the basics. Pitlane does them f
 location; Android 11 and older only ask for it because they require it to search for Bluetooth
 devices.
 
-**Planned:** a home-screen widget, automatic reconnection, and
+**Planned:** a home-screen widget and
 banner ads on the parked screens only (never on the driving screens), with a one-time purchase to
 remove them. See [SPEC.md](SPEC.md).
 

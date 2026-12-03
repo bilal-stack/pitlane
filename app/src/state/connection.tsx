@@ -6,6 +6,9 @@ import { ElmError } from '../obd/parse';
 import { connectBle, connectClassic } from '../transport/bluetooth';
 import { SimulatedElm } from '../transport/simulator';
 import type { AdapterDevice, Transport } from '../transport/types';
+import { RECONNECT_DELAYS_MS, reconnectDelay, shouldReconnect } from './reconnect';
+
+export interface Reconnecting { attempt: number; of: number }
 
 export type Status = 'idle' | 'connecting' | 'connected' | 'lost' | 'error';
 
@@ -25,6 +28,8 @@ interface ConnectionState {
   lastScan: ScanResult | null;
   /** Session to send commands on; null unless connected. */
   elm: Elm327 | null;
+  /** Set while the app is trying to reopen a link that dropped on its own. */
+  reconnecting: Reconnecting | null;
   connect(adapter: AdapterDevice): Promise<boolean>;
   disconnect(): Promise<void>;
   scan(): Promise<ScanResult | null>;
@@ -60,8 +65,19 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
   const [vin, setVin] = useState<string | null>(null);
   const [lastScan, setLastScan] = useState<ScanResult | null>(null);
   const [elm, setElm] = useState<Elm327 | null>(null);
+  const [reconnecting, setReconnecting] = useState<Reconnecting | null>(null);
   const transport = useRef<Transport | null>(null);
   const session = useRef<Elm327 | null>(null);
+  // Bumped by every connect and disconnect, so a retry scheduled for an older session stops.
+  const generation = useRef(0);
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scheduleRetry = useRef<(a: AdapterDevice, attempt: number, gen: number) => void>(() => undefined);
+
+  const stopRetrying = useCallback(() => {
+    if (retryTimer.current) clearTimeout(retryTimer.current);
+    retryTimer.current = null;
+    setReconnecting(null);
+  }, []);
 
   const teardown = useCallback(async () => {
     session.current?.dispose();
@@ -71,35 +87,72 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
     setElm(null);
   }, []);
 
-  const connect = useCallback(async (a: AdapterDevice) => {
+  /** Opens a session. `quiet` is an automatic retry: the screen keeps showing "lost", not the setup steps. */
+  const open = useCallback(async (a: AdapterDevice, gen: number, quiet: boolean) => {
     await teardown();
-    setAdapter(a); setStatus('connecting'); setStep(null); setError(null); setInfo(null); setVin(null);
+    if (gen !== generation.current) return false;
+    setAdapter(a);
+    if (!quiet) { setStatus('connecting'); setStep(null); setError(null); setInfo(null); setVin(null); }
+    let t: Transport | null = null;
     try {
-      const t = a.kind === 'demo' ? new SimulatedElm() : a.kind === 'ble' ? await connectBle(a.id, a.name) : await connectClassic(a.id, a.name);
+      t = a.kind === 'demo' ? new SimulatedElm() : a.kind === 'ble' ? await connectBle(a.id, a.name) : await connectClassic(a.id, a.name);
+      if (gen !== generation.current) { await t.close().catch(() => undefined); return false; }
       transport.current = t;
       const e = new Elm327(t);
       session.current = e;
-      const i = await e.init(setStep);
-      t.onClose(() => { setStatus('lost'); setElm(null); });
+      const i = await e.init(quiet ? () => undefined : setStep);
+      const v = await e.readVin().catch(() => null);
+      if (gen !== generation.current) { e.dispose(); await t.close().catch(() => undefined); return false; }
+      t.onClose(() => {
+        if (gen !== generation.current) return;
+        setStatus('lost');
+        setElm(null);
+        if (shouldReconnect(a.kind, false)) scheduleRetry.current(a, 1, gen);
+      });
       setInfo(i);
-      setVin(await e.readVin().catch(() => null));
+      setVin(v);
+      setError(null);
       setElm(e);
       setStatus('connected');
+      setReconnecting(null);
       AsyncStorage.setItem(LAST_ADAPTER, JSON.stringify(a)).catch(() => undefined);
       return true;
     } catch (e) {
-      setError(explain(e));
-      setStatus('error');
-      await transport.current?.close().catch(() => undefined);
+      if (gen !== generation.current) return false;
+      session.current?.dispose();
+      session.current = null;
+      await t?.close().catch(() => undefined);
       transport.current = null;
+      if (quiet) setStatus('lost');
+      else { setError(explain(e)); setStatus('error'); }
       return false;
     }
   }, [teardown]);
 
+  scheduleRetry.current = (a, attempt, gen) => {
+    const delay = reconnectDelay(attempt);
+    if (delay == null || gen !== generation.current) { setReconnecting(null); return; }
+    setReconnecting({ attempt, of: RECONNECT_DELAYS_MS.length });
+    retryTimer.current = setTimeout(async () => {
+      retryTimer.current = null;
+      if (gen !== generation.current) return;
+      const ok = await open(a, gen, true);
+      if (!ok && gen === generation.current) scheduleRetry.current(a, attempt + 1, gen);
+    }, delay);
+  };
+
+  const connect = useCallback(async (a: AdapterDevice) => {
+    stopRetrying();
+    const gen = ++generation.current;
+    return open(a, gen, false);
+  }, [open, stopRetrying]);
+
   const disconnect = useCallback(async () => {
+    stopRetrying();
+    generation.current++;
     await teardown();
     setStatus('idle'); setStep(null); setInfo(null);
-  }, [teardown]);
+  }, [teardown, stopRetrying]);
 
   const scan = useCallback(async () => {
     if (!elm) return null;
@@ -124,12 +177,15 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
     return ok;
   }, [elm, scan]);
 
+  // Stop any pending retry when the app closes.
+  useEffect(() => () => { if (retryTimer.current) clearTimeout(retryTimer.current); }, []);
+
   // Scan once as soon as a session is ready, so Home has something to show.
   useEffect(() => { if (status === 'connected' && elm && !lastScan) scan(); }, [status, elm, lastScan, scan]);
 
   const value = useMemo<ConnectionState>(() => ({
-    status, step, error, adapter, info, vin, lastScan, elm, connect, disconnect, scan, clearCodes,
-  }), [status, step, error, adapter, info, vin, lastScan, elm, connect, disconnect, scan, clearCodes]);
+    status, step, error, adapter, info, vin, lastScan, elm, reconnecting, connect, disconnect, scan, clearCodes,
+  }), [status, step, error, adapter, info, vin, lastScan, elm, reconnecting, connect, disconnect, scan, clearCodes]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
