@@ -75,6 +75,13 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
 
 ## Owning the car
 
+- **Fuel log:** note each fill-up (date, odometer, litres, what you paid; full tank or not).
+  The app works out the car's **real consumption** from one full tank to the next, adding in
+  partial fills, and shows the average, the last tank, the best and worst, the cost per km (or
+  mile) and what you spent this month. A stretch with a fill-up you forgot to log is left out
+  instead of giving a wrong figure.
+- **Trip estimates checked against the pump:** once there is enough recorded driving inside
+  measured tanks, the fuel log says how far the trips' fuel estimate is off ("reads 8% high").
 - **Health report:** a score out of 100 with every finding behind it: warning light, fault codes,
   self-tests, battery and charging (alternator) voltage, engine temperature. Shared as a PDF.
 - **Service reminders:** by distance, by months, or both, whichever comes first, with ready-made

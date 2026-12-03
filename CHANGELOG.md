@@ -6,6 +6,9 @@ first one.
 ## Unreleased
 
 ### Added
+- Fuel log: fill-ups per car, real consumption from full tank to full tank, cost per distance,
+  spending this month, and a check of the trips' fuel estimate against the pump.
+- FEATURES.md: everything the app does, in plain words.
 - Alerts: limits on any sensor, with five ready-made ones, a buzz and a banner on every screen
   when a reading stays past its limit, and a log of each alert's worst reading and length.
 - Data logger: record up to eight sensors about once a second, keep recording while using other
