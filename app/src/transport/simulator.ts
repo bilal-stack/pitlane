@@ -1,0 +1,144 @@
+import { hex2 } from '../obd/pids';
+import type { Transport } from './types';
+
+// PIDs this pretend car answers; 0x20 and 0x40 announce the next range.
+const SUPPORTED = [0x01, 0x04, 0x05, 0x06, 0x07, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x14, 0x15,
+  0x1f, 0x20, 0x21, 0x2f, 0x31, 0x33, 0x40, 0x42, 0x46];
+
+function mask(base: number): number[] {
+  const out = [0, 0, 0, 0];
+  for (const p of SUPPORTED) {
+    const i = p - base - 1;
+    if (i >= 0 && i < 32) out[i >> 3] |= 0x80 >> (i & 7);
+  }
+  return out;
+}
+
+/**
+ * A pretend ELM327 on a pretend 2016 VW Golf (CAN 11-bit, headers on). Used for the
+ * demo mode, the web preview and the tests, so the whole app works without a car.
+ * Values follow a looping drive: idle, pull away, cruise, brake.
+ */
+export class SimulatedElm implements Transport {
+  readonly label = 'Demo car';
+  private listeners = new Set<(chunk: string) => void>();
+  private closers = new Set<() => void>();
+  private start = Date.now();
+  private stored = ['0171', '0420'];
+  private pending = ['0300'];
+  private headers = true;
+
+  constructor(private readonly opts: { latencyMs?: number; now?: () => number } = {}) {}
+
+  private now() { return this.opts.now ? this.opts.now() : Date.now(); }
+
+  /** Speed and RPM from a 60-second loop. */
+  private drive() {
+    const t = ((this.now() - this.start) / 1000) % 60;
+    let speed: number;
+    if (t < 8) speed = 0;
+    // A hard pull to just past 100 (0-100 in about 8.6 s), a cruise, then a firm stop.
+    else if (t < 17) speed = ((t - 8) / 9) * 105;
+    else if (t < 20) speed = 105 - (t - 17) * 3;
+    else if (t < 45) speed = 96 + Math.sin(((t - 20) / 25) * Math.PI * 4) * 4;
+    else speed = Math.max(0, 96 - ((t - 45) / 6) * 96);
+    const gear = speed < 15 ? 1 : speed < 30 ? 2 : speed < 45 ? 3 : speed < 60 ? 4 : 5;
+    const rpm = speed < 1 ? 780 + Math.sin(t * 3) * 15 : 900 + (speed / [0, 10, 18, 27, 36, 45][gear]) * 1000;
+    const load = speed < 1 ? 22 : t < 20 ? 65 : t < 45 ? 38 : 12;
+    return { t, speed, rpm, load };
+  }
+
+  private pidData(pid: number): number[] | null {
+    const d = this.drive();
+    const warm = Math.min(88, 40 + (this.now() - this.start) / 2000);
+    switch (pid) {
+      case 0x00: case 0x20: case 0x40: return mask(pid);
+      case 0x01: return [0x02, 0x07, 0xe5, 0x04]; // MIL off, 2 codes, evap incomplete
+      case 0x04: return [Math.round((d.load * 255) / 100)];
+      case 0x05: return [Math.round(warm + 40)];
+      case 0x06: return [128 + Math.round(Math.sin(d.t) * 3)];
+      case 0x07: return [131];
+      case 0x0b: return [Math.round(30 + d.load * 0.8)];
+      case 0x0c: { const v = Math.round(d.rpm * 4); return [v >> 8, v & 0xff]; }
+      case 0x0d: return [Math.round(d.speed)];
+      case 0x0e: return [Math.round((8 + d.load / 10 + 64) * 2)];
+      case 0x0f: return [71];
+      case 0x10: { const v = Math.round((2.5 + d.rpm * d.load / 9000) * 100); return [v >> 8, v & 0xff]; }
+      case 0x11: return [Math.round(((12 + d.load * 0.5) * 255) / 100)];
+      case 0x14: return [Math.round(((Math.sin(d.t * 4) + 1) / 2) * 0.8 * 200 + 10), 0xff];
+      case 0x15: return [140, 0xff];
+      case 0x1f: { const v = Math.round((this.now() - this.start) / 1000); return [v >> 8, v & 0xff]; }
+      case 0x21: return [0, 0];
+      case 0x2f: return [158];
+      case 0x31: return [0x04, 0xd8];
+      case 0x33: return [101];
+      case 0x42: return [0x37, 0x78];
+      case 0x46: return [52];
+      default: return null;
+    }
+  }
+
+  private frame(bytes: number[]): string {
+    const pci = [bytes.length, ...bytes];
+    while (pci.length < 8) pci.push(0x00);
+    return (this.headers ? '7E8 ' : '') + pci.map(hex2).join(' ');
+  }
+
+  private dtcFrame(reply: number, codes: string[]) {
+    const bytes = [reply, codes.length];
+    for (const c of codes) bytes.push(parseInt(c.slice(0, 2), 16), parseInt(c.slice(2), 16));
+    return this.frame(bytes);
+  }
+
+  private answer(cmd: string): string {
+    const c = cmd.replace(/\s/g, '').toUpperCase();
+    if (c === 'ATZ') return '\r\rELM327 v1.5';
+    if (c === 'ATI') return 'ELM327 v1.5';
+    if (c === 'ATRV') return '14.2V';
+    if (c === 'ATDPN') return 'A6';
+    if (c === 'ATH0') { this.headers = false; return 'OK'; }
+    if (c === 'ATH1') { this.headers = true; return 'OK'; }
+    if (c.startsWith('AT')) return 'OK';
+    if (c === '03') return this.dtcFrame(0x43, this.stored);
+    if (c === '07') return this.dtcFrame(0x47, this.pending);
+    if (c === '0A') return this.dtcFrame(0x4a, []);
+    if (c === '04') { this.stored = []; this.pending = []; return this.frame([0x44]); }
+    if (c === '0902') {
+      return ['7E8 10 14 49 02 01 57 56 57', '7E8 21 5A 5A 5A 41 55 5A 47', '7E8 22 57 31 32 33 34 35 36'].join('\r');
+    }
+    if (/^01[0-9A-F]{2}$/.test(c)) {
+      const pid = parseInt(c.slice(2), 16);
+      const data = this.pidData(pid);
+      return data ? this.frame([0x41, pid, ...data]) : 'NO DATA';
+    }
+    if (/^02[0-9A-F]{2}00$/.test(c)) {
+      // Freeze frame: the moment P0171 was set, warm and at a steady 64 km/h.
+      if (!this.stored.length) return 'NO DATA';
+      const pid = parseInt(c.slice(2, 4), 16);
+      const frozen: Record<number, number[]> = {
+        0x04: [105], 0x05: [127], 0x06: [151], 0x07: [144], 0x0c: [0x21, 0x70], 0x0d: [64], 0x11: [41],
+      };
+      return frozen[pid] ? this.frame([0x42, pid, 0x00, ...frozen[pid]]) : 'NO DATA';
+    }
+    return '?';
+  }
+
+  async send(text: string) {
+    const reply = this.answer(text.trim());
+    setTimeout(() => this.listeners.forEach((l) => l(reply + '\r\r>')), this.opts.latencyMs ?? 25);
+  }
+
+  onData(listener: (chunk: string) => void) {
+    this.listeners.add(listener);
+    return () => { this.listeners.delete(listener); };
+  }
+
+  onClose(listener: () => void) {
+    this.closers.add(listener);
+    return () => { this.closers.delete(listener); };
+  }
+
+  async close() {
+    this.listeners.clear();
+  }
+}

@@ -1,0 +1,145 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { TextInput, View } from 'react-native';
+import { useConnection } from '../../state/connection';
+import { useTrips } from '../../state/trips';
+import { distanceUnit, economyText, economyUnit, speedUnit, toDistance, toSpeed } from '../../obd/units';
+import { useSettings } from '../../state/settings';
+import { monthTotals, type Trip } from '../../trips/store';
+import { formatDuration } from '../../trips/tripMath';
+import { Button, Card, Chip, Icon, Notice, Row, Screen, Segmented, Sparkline, T } from '../../ui/components';
+import { money, parsePrice } from '../../ui/money';
+import { C, F } from '../../ui/theme';
+
+const dayLabel = (ms: number) => {
+  const d = new Date(ms), today = new Date();
+  const y = new Date(); y.setDate(today.getDate() - 1);
+  if (d.toDateString() === today.toDateString()) return 'Today';
+  if (d.toDateString() === y.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+};
+const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+export default function Trips() {
+  const { status } = useConnection();
+  const { trips, prefs, recording, start, stop, setPrefs } = useTrips();
+  const { units } = useSettings();
+  const du = distanceUnit(units);
+  const [note, setNote] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [price, setPrice] = useState(prefs.pricePerLitre?.toString() ?? '');
+  const month = monthTotals(trips);
+
+  const onStop = async () => {
+    const saved = await stop();
+    setNote(saved ? null : 'That trip was under a minute, so it was not saved.');
+    if (saved) router.push({ pathname: '/trip/[id]', params: { id: saved.id } });
+  };
+
+  // Group by day, newest first.
+  const groups: [string, Trip[]][] = [];
+  for (const t of trips) {
+    const label = dayLabel(t.startedAt);
+    const g = groups.find(([l]) => l === label);
+    if (g) g[1].push(t); else groups.push([label, [t]]);
+  }
+
+  return (
+    <Screen title="Trips">
+      {recording ? (
+        <Card tone="selected">
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Chip dot tone="danger" label="Recording" />
+            <T v="small">{formatDuration((Date.now() - recording.startedAt) / 1000)}</T>
+          </Row>
+          <Row style={{ marginTop: 12, justifyContent: 'space-between' }}>
+            <Stat value={toDistance(recording.stats.distanceKm, units).toFixed(1)} unit={du} />
+            <Stat value={recording.lastSpeed == null ? '—' : String(Math.round(toSpeed(recording.lastSpeed, units)))} unit={`${speedUnit(units)} now`} />
+            <Stat value={recording.stats.litres == null ? '—' : recording.stats.litres.toFixed(2)} unit="litres" />
+          </Row>
+          <Button label="Stop and save" kind="danger" onPress={onStop} style={{ marginTop: 14 }} />
+          <T v="small" style={{ marginTop: 8 }}>Keep the app open: the phone pauses it in the background. The screen stays on while recording.</T>
+        </Card>
+      ) : status === 'connected' ? (
+        <Button label="Start recording a trip" onPress={() => { setNote(null); start(); }} />
+      ) : (
+        <Notice text="Connect to your car to record a trip." />
+      )}
+      {note && <Notice text={note} />}
+
+      <Card>
+        <T v="label">This month</T>
+        <Row style={{ marginTop: 10, justifyContent: 'space-between' }}>
+          <Stat value={toDistance(month.km, units).toFixed(0)} unit={du} />
+          <Stat value={formatDuration(month.durationS)} unit="driving" />
+          <Stat value={economyText(month.economy, units)} unit={economyUnit(units)} />
+          <Stat value={month.cost == null ? '—' : money(month.cost, prefs.currency)} unit="fuel" />
+        </Row>
+      </Card>
+
+      <Card>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <View style={{ flex: 1 }}>
+            <T style={{ fontFamily: F.semibold }}>Fuel</T>
+            <T v="small">{prefs.fuel === 'petrol' ? 'Petrol' : 'Diesel'} · {prefs.pricePerLitre ? `${money(prefs.pricePerLitre, prefs.currency)} per litre` : 'no price set'}</T>
+          </View>
+          <Button label={editing ? 'Done' : 'Edit'} kind="ghost" small onPress={() => {
+            if (editing) setPrefs({ ...prefs, pricePerLitre: parsePrice(price) });
+            setEditing(!editing);
+          }} style={{ paddingHorizontal: 18 }} />
+        </Row>
+        {editing && (
+          <View style={{ gap: 12, marginTop: 14 }}>
+            <Segmented items={['Petrol', 'Diesel']} value={prefs.fuel === 'petrol' ? 0 : 1} onChange={(i) => setPrefs({ ...prefs, fuel: i ? 'diesel' : 'petrol' })} />
+            <Segmented items={['EUR', 'SEK', 'GBP', 'PKR']} value={Math.max(0, ['EUR', 'SEK', 'GBP', 'PKR'].indexOf(prefs.currency))} onChange={(i) => setPrefs({ ...prefs, currency: ['EUR', 'SEK', 'GBP', 'PKR'][i] })} />
+            <TextInput
+              value={price}
+              onChangeText={setPrice}
+              keyboardType="decimal-pad"
+              placeholder="Price per litre, e.g. 1.85"
+              placeholderTextColor={C.muted}
+              style={{ backgroundColor: C.surface2, color: C.text, borderRadius: 12, height: 48, paddingHorizontal: 14, fontFamily: F.mono, fontSize: 16 }}
+            />
+            <T v="small">Fuel used is worked out from the engine’s air flow, so it is an estimate within about 10%.</T>
+          </View>
+        )}
+      </Card>
+
+      {groups.length === 0 && !recording && (
+        <Card style={{ alignItems: 'center', gap: 8, paddingVertical: 28 }}>
+          <Icon name="route" size={32} color={C.muted} />
+          <T v="heading">No trips yet</T>
+          <T v="small" style={{ textAlign: 'center' }}>Record a drive to see distance, time, fuel and cost. Trips stay on this phone.</T>
+        </Card>
+      )}
+      {groups.map(([label, list]) => (
+        <View key={label} style={{ gap: 8 }}>
+          <T v="label">{label}</T>
+          {list.map((t) => (
+            <Card key={t.id} onPress={() => router.push({ pathname: '/trip/[id]', params: { id: t.id } })} style={{ paddingVertical: 12 }}>
+              <Row>
+                <Sparkline data={t.speedSeries} width={56} height={32} />
+                <View style={{ flex: 1 }}>
+                  <T style={{ fontFamily: F.semibold }}>{clock(t.startedAt)} → {clock(t.endedAt)}</T>
+                  <T v="small" style={{ fontFamily: F.mono, fontSize: 12 }}>
+                    {toDistance(t.stats.distanceKm, units).toFixed(1)} {du} · {formatDuration(t.stats.durationS)}{t.stats.economy != null ? ` · ${economyText(t.stats.economy, units)} ${economyUnit(units)}` : ''}
+                  </T>
+                </View>
+                <Icon name="right" size={20} color={C.muted} />
+              </Row>
+            </Card>
+          ))}
+        </View>
+      ))}
+    </Screen>
+  );
+}
+
+function Stat({ value, unit }: { value: string; unit: string }) {
+  return (
+    <View>
+      <T style={{ fontFamily: F.monoBold, fontSize: 18 }}>{value}</T>
+      <T v="small" style={{ fontSize: 11 }}>{unit}</T>
+    </View>
+  );
+}

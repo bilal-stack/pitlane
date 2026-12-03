@@ -1,0 +1,53 @@
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold } from '@expo-google-fonts/inter';
+import { JetBrainsMono_500Medium, JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono';
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ConnectionProvider, useConnection } from '../state/connection';
+import { GarageProvider } from '../state/garage';
+import { ServiceProvider } from '../state/service';
+import { SettingsProvider } from '../state/settings';
+import { TripProvider } from '../state/trips';
+import { useSettings } from '../state/settings';
+import { useScreenOn } from '../ui/useScreenOn';
+import { C } from '../ui/theme';
+
+SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+export default function RootLayout() {
+  const [loaded, error] = useFonts({
+    Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold,
+    JetBrainsMono_500Medium, JetBrainsMono_700Bold,
+  });
+  useEffect(() => { if (loaded || error) SplashScreen.hideAsync().catch(() => undefined); }, [loaded, error]);
+  if (!loaded && !error) return null;
+
+  return (
+    <SafeAreaProvider>
+      <SettingsProvider>
+      <ConnectionProvider>
+        <GarageProvider>
+        <TripProvider>
+        <ServiceProvider>
+          <ScreenOnWhileConnected />
+          <StatusBar style="light" />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'fade' }} />
+        </ServiceProvider>
+        </TripProvider>
+        </GarageProvider>
+      </ConnectionProvider>
+      </SettingsProvider>
+    </SafeAreaProvider>
+  );
+}
+
+/** The 'keep the screen on while connected' setting. */
+function ScreenOnWhileConnected() {
+  const { status } = useConnection();
+  const { keepAwake } = useSettings();
+  useScreenOn(keepAwake && status === 'connected');
+  return null;
+}
