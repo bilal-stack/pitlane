@@ -49,3 +49,8 @@ does ("Add a data logger…", "Fix…"), and say in the body why, when it is not
 
 The repository stores LF (`.gitattributes`). On Windows, editors that write CRLF are corrected
 when you commit; scripts that write files should write `\n`.
+
+## Features list
+
+When you add or change something a user can see, update [FEATURES.md](FEATURES.md) in the
+same commit.
