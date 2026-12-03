@@ -32,7 +32,7 @@ export function ServiceProvider({ children }: { children: ReactNode }) {
   const [book, setBook] = useState<Book>(EMPTY);
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const ref = useRef({ key, book, ready: false });
-  ref.current = { key, book, ready: loadedKey === key };
+  useEffect(() => { ref.current = { key, book, ready: loadedKey === key }; }, [key, book, loadedKey]);
 
   useEffect(() => {
     let live = true;

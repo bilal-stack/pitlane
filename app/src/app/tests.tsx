@@ -61,7 +61,7 @@ export default function OnBoardTests() {
       })}
       {error && <Notice tone="danger" text={error} />}
       <Button label="Read again" kind="ghost" onPress={read} busy={busy} />
-      <T v="small" style={{ textAlign: 'center' }}>Test ids and limits are the car maker's. A failed test is worth checking even when no fault code is set yet.</T>
+      <T v="small" style={{ textAlign: 'center' }}>Test ids and limits are the car maker’s. A failed test is worth checking even when no fault code is set yet.</T>
     </Screen>
   );
 }

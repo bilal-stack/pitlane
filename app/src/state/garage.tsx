@@ -30,7 +30,7 @@ export function GarageProvider({ children }: { children: ReactNode }) {
   const [s, setS] = useState<Saved>({ vehicles: [], currentId: null });
   const [loaded, setLoaded] = useState(false);
   const ref = useRef(s);
-  ref.current = s;
+  useEffect(() => { ref.current = s; }, [s]);
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)
@@ -40,6 +40,8 @@ export function GarageProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const save = useCallback((next: Saved) => {
+    // Updated now, not after the next render, so two saves in a row each see the other.
+    ref.current = next;
     setS(next);
     AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => undefined);
   }, []);

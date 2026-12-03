@@ -33,7 +33,6 @@ export default function Performance() {
   useEffect(() => { loadRuns().then(setRuns); }, []);
   const arm = () => { last.current = undefined; setState(perfInit(mode, target)); };
   // Re-arm when the mode or the units (and so the target) change.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(arm, [mode, target]);
 
   useEffect(() => {

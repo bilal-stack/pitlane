@@ -47,7 +47,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
   const samples = useRef<Sample[]>([]);
   const running = useRef(false);
   const prefsRef = useRef(prefs);
-  prefsRef.current = prefs;
+  useEffect(() => { prefsRef.current = prefs; }, [prefs]);
 
   useEffect(() => {
     loadTrips().then(setTrips);

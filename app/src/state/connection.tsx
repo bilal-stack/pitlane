@@ -129,17 +129,20 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
     }
   }, [teardown]);
 
-  scheduleRetry.current = (a, attempt, gen) => {
-    const delay = reconnectDelay(attempt);
-    if (delay == null || gen !== generation.current) { setReconnecting(null); return; }
-    setReconnecting({ attempt, of: RECONNECT_DELAYS_MS.length });
-    retryTimer.current = setTimeout(async () => {
-      retryTimer.current = null;
-      if (gen !== generation.current) return;
-      const ok = await open(a, gen, true);
-      if (!ok && gen === generation.current) scheduleRetry.current(a, attempt + 1, gen);
-    }, delay);
-  };
+  // Set after render (not during it): the retry is only ever called later, from a timer or a dropped link.
+  useEffect(() => {
+    scheduleRetry.current = (a, attempt, gen) => {
+      const delay = reconnectDelay(attempt);
+      if (delay == null || gen !== generation.current) { setReconnecting(null); return; }
+      setReconnecting({ attempt, of: RECONNECT_DELAYS_MS.length });
+      retryTimer.current = setTimeout(async () => {
+        retryTimer.current = null;
+        if (gen !== generation.current) return;
+        const ok = await open(a, gen, true);
+        if (!ok && gen === generation.current) scheduleRetry.current(a, attempt + 1, gen);
+      }, delay);
+    };
+  }, [open]);
 
   const connect = useCallback(async (a: AdapterDevice) => {
     stopRetrying();

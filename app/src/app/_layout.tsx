@@ -10,10 +10,9 @@ import { ConnectionProvider, useConnection } from '../state/connection';
 import { CodeHistoryProvider } from '../state/codeHistory';
 import { GarageProvider } from '../state/garage';
 import { ServiceProvider } from '../state/service';
-import { SettingsProvider } from '../state/settings';
+import { SettingsProvider, useSettings } from '../state/settings';
 import { TripProvider } from '../state/trips';
 import { LoggerProvider } from '../state/logger';
-import { useSettings } from '../state/settings';
 import { useScreenOn } from '../ui/useScreenOn';
 import { C } from '../ui/theme';
 

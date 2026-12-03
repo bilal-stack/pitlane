@@ -56,7 +56,7 @@ export default function Service() {
       <Row style={{ justifyContent: 'space-between' }}>
         <T v="label">Reminders</T>
       </Row>
-      {list.length === 0 && <Card><T>No reminders yet. Add the jobs your car's service book lists, such as an oil change every 15,000 km or 12 months.</T></Card>}
+      {list.length === 0 && <Card><T>No reminders yet. Add the jobs your car’s service book lists, such as an oil change every 15,000 km or 12 months.</T></Card>}
       {list.map(({ item, due }) => (
         <Card key={item.id} onPress={() => router.push({ pathname: '/service-item', params: { id: item.id } })}>
           <Row style={{ justifyContent: 'space-between' }}>
