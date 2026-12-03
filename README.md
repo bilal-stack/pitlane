@@ -18,6 +18,8 @@ It is built because the good OBD apps charge for the basics. Pitlane does them f
 
 ## Features
 
+The full list in plain words, for testers and the store listing, is in [FEATURES.md](FEATURES.md).
+
 **Connection**
 - Bluetooth Classic (most ELM327 "Bluetooth" dongles) and Bluetooth Low Energy adapters.
 - Automatic protocol detection, CAN 11/29-bit and the older protocols.

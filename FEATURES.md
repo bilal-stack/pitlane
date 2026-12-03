@@ -1,0 +1,116 @@
+# Pitlane: what it does
+
+Everything the app does today, in plain words, for telling people about it: testers, a store
+listing, a friend asking "what does it do?". Keep this file up to date with each new feature.
+
+**In one line:** a free Android app that turns a cheap ELM327 OBD-II adapter into a car scanner,
+live dashboard, trip computer and service book.
+
+**What you need:** an Android phone, and an ELM327-compatible adapter (Bluetooth or Bluetooth Low
+Energy) plugged into the car's OBD-II port, which every petrol car sold in the EU since 2001
+(diesel since 2004) and in the US since 1996 has.
+
+**Price:** free, with no account and no cloud. Everything stays on the phone.
+
+> **Honest status:** every feature works against the built-in demo car and has automated tests.
+> It has not yet been tried on a real car with a real adapter.
+
+---
+
+## Connecting
+
+- Works with Bluetooth Classic adapters (most cheap "ELM327 Bluetooth" dongles) and Bluetooth Low
+  Energy adapters.
+- Finds the car's protocol by itself: CAN (11 and 29-bit) and the older protocols.
+- Remembers your adapter: **one tap to reconnect** next time.
+- **Reconnects by itself** if the link drops while you drive (four tries over about half a minute).
+- **Adapter check:** asks the adapter a few harmless questions and tells you whether it is an STN
+  chip (OBDLink and similar), an adapter that behaves like a genuine ELM327, or a copy, and what
+  it does not support.
+- **Demo car:** try every screen without an adapter or a car.
+
+## Fault codes and diagnostics
+
+- **Read fault codes:** stored, pending and permanent.
+- **Plain-language descriptions** of each code, how serious it is, and its common causes, plus a
+  button to search for fixes online. Manufacturer-specific codes are recognised as such.
+- **Freeze frame:** what the engine was doing (revs, speed, temperature…) at the moment a code
+  was set.
+- **Clear codes** and turn off the check engine light, with a warning that it does not fix the
+  fault and a reminder to do it with the engine off.
+- **Code history per car:** when each code first appeared, when it went away, and whether it keeps
+  coming back after being cleared.
+- **Emissions readiness:** which of the car's self-tests have finished, for petrol and diesel, so
+  you know if it will pass an inspection.
+- **On-board tests (Mode 06):** the car's own test results for oxygen sensors, catalyst, EGR, EVAP
+  and misfires, each with its limits and a pass or fail. Cars with CAN (most from 2008 on).
+- **Vehicle info:** VIN, model year and make, engine computer name, software calibration IDs and
+  verification numbers, protocol and adapter.
+
+## Live data
+
+- **Dashboard:** a large rev gauge, speed, and six small gauges you choose and put in order.
+- **All sensors:** every sensor the car reports, each with a small live graph, grouped (engine,
+  fuel, air, oxygen sensors, power).
+- **Graph:** up to four sensors at once over 30 seconds, 60 seconds or 5 minutes, with minimum,
+  average and maximum, and a pause button.
+- **HUD mode:** speed, revs and coolant temperature, mirrored to read as a reflection in the
+  windscreen at night.
+- **Data logger:** record up to eight sensors about once a second, for up to two hours, while you
+  use the rest of the app. Each log can be exported as a CSV file for a spreadsheet.
+- **Alerts:** set a limit on any sensor, above or below, in your own units. Ready-made ones:
+  engine running hot, oil running hot, battery voltage low, fuel low, high revs. While the app is
+  open and connected, the phone buzzes and a banner shows on every screen when a reading stays
+  past its limit for three seconds. A log keeps each alert's worst reading and how long it lasted.
+
+## Driving
+
+- **Trips:** start and stop recording; each trip shows distance, time, average and top speed,
+  fuel used, fuel economy and cost (set your fuel price once). Fuel comes from the engine's air
+  flow or fuel-rate sensor, so it is an estimate within about 10%.
+- **This month's totals:** number of trips, distance, time, average fuel economy and cost, and a
+  CSV export of any trip.
+- **Performance timing:** 0-100 km/h (0-60 mph), 100-0 braking and the quarter mile, worked out
+  between readings for accuracy, with your best times kept. For tracks and closed roads only.
+
+## Owning the car
+
+- **Health report:** a score out of 100 with every finding behind it: warning light, fault codes,
+  self-tests, battery and charging (alternator) voltage, engine temperature. Shared as a PDF.
+- **Service reminders:** by distance, by months, or both, whichever comes first, with ready-made
+  ones: oil and filter, air filter, cabin filter, brake fluid, spark plugs, tyre rotation,
+  coolant, timing belt.
+- **Service log:** work done, with date, odometer, cost and a note.
+- **Odometer estimate:** your last dashboard reading plus the trips recorded since.
+- **Garage:** several cars, each with its own trips, service book and code history. The app
+  recognises a car by its VIN when you plug in, and adds it the first time.
+
+## Settings
+
+- **Units:** km or miles, °C or °F, kPa, bar or psi, L/100 km or UK mpg. Changing units never
+  changes saved data.
+- **Keep the screen on** while connected (the dashboard, graph, HUD and performance screens always
+  do).
+- Choose and order the dashboard gauges.
+
+## Privacy
+
+- No account, no sign-in, no cloud, no tracking.
+- The app never reads your location. Android 11 and older only ask for the location permission
+  because Android requires it to search for Bluetooth devices.
+
+## Limits worth saying up front
+
+- Android only. iPhones cannot talk to Bluetooth Classic adapters, and Wi-Fi adapters are not
+  supported.
+- Cheap copies of the ELM327 often leave out commands; the adapter check tells you if yours does.
+- Alerts, the data logger and trip recording work while the app is open: Android pauses a
+  closed app's Bluetooth link.
+- Readings come from the car's own sensors a few times a second, so performance times are a
+  guide, not a timing slip.
+
+## Planned
+
+- A home-screen widget.
+- Banner ads on parked screens only (never on driving screens), with a one-time purchase to
+  remove them.
