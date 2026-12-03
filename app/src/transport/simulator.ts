@@ -23,12 +23,15 @@ export class SimulatedElm implements Transport {
   readonly label = 'Demo car';
   private listeners = new Set<(chunk: string) => void>();
   private closers = new Set<() => void>();
-  private start = Date.now();
+  private readonly start: number;
   private stored = ['0171', '0420'];
   private pending = ['0300'];
   private headers = true;
 
-  constructor(private readonly opts: { latencyMs?: number; now?: () => number } = {}) {}
+  constructor(private readonly opts: { latencyMs?: number; now?: () => number } = {}) {
+    // From the same clock as now(), so a test with its own clock drives the car through the loop.
+    this.start = this.now();
+  }
 
   private now() { return this.opts.now ? this.opts.now() : Date.now(); }
 
