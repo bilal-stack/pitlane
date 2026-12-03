@@ -1,0 +1,107 @@
+# Pitlane
+
+An Android app for cheap ELM327 OBD-II adapters. Plug the adapter into your car, connect over
+Bluetooth, and read what the car says about itself: fault codes, live sensors, trips and fuel,
+performance times, a health report and service reminders.
+
+It is built because the good OBD apps charge for the basics. Pitlane does them for free.
+
+> **Status: early.** Everything below works against the built-in demo car. It has not yet been
+> tested on a real car with a real adapter, and the first Android test build is in progress.
+
+<p>
+  <img src="design/screens/05-home.svg" width="200" alt="Home screen">
+  <img src="design/screens/06-dashboard.svg" width="200" alt="Dashboard">
+  <img src="design/screens/09-code-detail.svg" width="200" alt="Fault code detail">
+  <img src="design/screens/19-health-report.svg" width="200" alt="Health report">
+</p>
+
+## Features
+
+**Connection**
+- Bluetooth Classic (most ELM327 "Bluetooth" dongles) and Bluetooth Low Energy adapters.
+- Automatic protocol detection, CAN 11/29-bit and the older protocols.
+- A demo car, so every screen can be tried without an adapter.
+
+**Diagnostics**
+- Fault codes: stored, pending and permanent, with plain-language descriptions, severity and
+  likely causes. Manufacturer-specific codes are recognised as such.
+- Freeze frame: the sensor values at the moment a code was set.
+- Clear codes, with a warning about what it resets.
+- Emissions readiness: which self-tests have finished, for petrol and diesel.
+- Vehicle info: VIN, model year and make, protocol and adapter.
+
+**Live data**
+- Dashboard with an RPM gauge, speed and six gauges you choose and order.
+- Every sensor the car reports, with a sparkline each.
+- Graph: up to four sensors at once over 30 s, 60 s or 5 min, with min, average and max.
+- HUD mode: speed, revs and coolant, mirrored for reading off the windscreen at night.
+
+**Driving**
+- Trips: distance, time, average and top speed, fuel used, economy and cost (from MAF or the
+  fuel-rate sensor), with CSV export.
+- Performance: 0-100 km/h (0-60 mph), 100-0 braking and the quarter mile, interpolated between
+  readings, with your best times.
+
+**Ownership**
+- Health report: a score out of 100 with every finding behind it, shared as a PDF.
+- Service: reminders by distance and by months, whichever comes first, a log of work done with
+  costs, and an odometer estimate from your last reading plus recorded trips.
+- Garage: several cars, recognised by VIN when you connect, each with its own trips and service
+  book.
+- Units: km or miles, °C or °F, kPa, bar or psi, L/100 km or UK mpg.
+
+**Privacy:** no account, no cloud. Everything stays on the phone. The app never reads your
+location; Android 11 and older only ask for it because they require it to search for Bluetooth
+devices.
+
+**Planned:** Mode 06 on-board test results, ECU calibration IDs, a home-screen widget, and
+banner ads on the parked screens only (never on the driving screens), with a one-time purchase to
+remove them. See [SPEC.md](SPEC.md).
+
+## Adapters
+
+Any ELM327-compatible adapter should work. Many cheap clones claim version 1.5 or 2.1 and leave
+out commands; the app shows the version the adapter reports. Wi-Fi adapters are not supported.
+
+## Running it
+
+Requires Node.js 20 or newer.
+
+```bash
+cd app
+npm install          # also applies the patch in app/patches (see below)
+npm run web          # the app in a browser, with the demo car
+npm test             # unit tests (OBD parsing, trips, performance, health, service, garage)
+npm run typecheck
+```
+
+Bluetooth needs a real Android device. The app uses native modules, so Expo Go cannot run it;
+build an APK with [EAS Build](https://docs.expo.dev/build/introduction/):
+
+```bash
+npx eas-cli build -p android --profile preview
+```
+
+`react-native-bluetooth-classic` is patched with
+[patch-package](https://github.com/ds300/patch-package) so it builds with current Android Gradle
+tooling (it needs `buildConfig` switched on).
+
+## Project layout
+
+```
+SPEC.md                 product spec
+design/                 the 26 screen designs as SVG (open design/index.html)
+design/tools/           the script that draws them
+app/src/app/            screens (Expo Router)
+app/src/obd/            ELM327 protocol, response parsing, PIDs, fault codes, units
+app/src/transport/      Bluetooth Classic, BLE and the demo car
+app/src/state/          connection, trips, garage, service and settings
+app/src/trips/          trip maths and storage
+app/src/perf/           performance timing
+app/src/report/         health score and the PDF report
+app/src/service/        service reminders
+app/src/ui/             theme and shared components
+```
+
+Built with Expo (React Native) and TypeScript.
