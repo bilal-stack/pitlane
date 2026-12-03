@@ -20,6 +20,7 @@ first one.
 ### Changed
 - Trip and log exports share a file through the share sheet instead of putting the CSV in the
   share message (Android limits how much one share can carry), and are named by local time.
+- The trip and data-logger recording clocks tick every second on their own.
 
 ### Fixed
 - The demo car ignored a clock given to it, so tests could not move it through its drive.
