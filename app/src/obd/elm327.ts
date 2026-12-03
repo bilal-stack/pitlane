@@ -173,6 +173,13 @@ export class Elm327 {
     };
   }
 
+  /** Sends read-only commands for the adapter check; a command with no answer gives null. */
+  async probe(cmds: string[]): Promise<Record<string, string | null>> {
+    const out: Record<string, string | null> = {};
+    for (const c of cmds) out[c] = await this.command(c, 1500).catch(() => null);
+    return out;
+  }
+
   async readVoltage(): Promise<number | null> {
     return parseFloat((await this.command('ATRV').catch(() => '')).replace(/[^0-9.]/g, '')) || null;
   }

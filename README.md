@@ -23,6 +23,8 @@ It is built because the good OBD apps charge for the basics. Pitlane does them f
 - Automatic protocol detection, CAN 11/29-bit and the older protocols.
 - Remembers your adapter: one tap to reconnect, and if the link drops while you drive it
   reconnects by itself (four tries over about half a minute).
+- Adapter check: asks the adapter a few read-only questions and says whether it is an STN chip
+  (OBDLink and similar), a genuine-behaving ELM327, or a copy, and what it does not support.
 - A demo car, so every screen can be tried without an adapter.
 
 **Diagnostics**

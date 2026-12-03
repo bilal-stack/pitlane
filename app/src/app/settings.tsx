@@ -49,6 +49,7 @@ export default function Settings() {
         onPress={() => router.push('/setup/adapter')}
         last={status !== 'connected'}
       />
+      {status === 'connected' && <ListRow icon="info" title="Check this adapter" sub="Is it genuine, and what it supports" onPress={() => router.push('/adapter-check')} />}
       {status === 'connected' && <ListRow icon="btOff" title="Disconnect" onPress={disconnect} last />}
       <T v="label" style={{ marginTop: 8 }}>About</T>
       <ListRow icon="info" title="Version" right={Constants.expoConfig?.version ?? '1.0.0'} last />

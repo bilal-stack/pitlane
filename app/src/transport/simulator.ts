@@ -131,6 +131,10 @@ export class SimulatedElm implements Transport {
     if (c === 'ATDPN') return 'A6';
     if (c === 'ATH0') { this.headers = false; return 'OK'; }
     if (c === 'ATH1') { this.headers = true; return 'OK'; }
+    // The demo answers like the typical copy: says v1.5, otherwise behaves.
+    if (c === 'AT@1') return 'OBDII to RS232 Interpreter';
+    if (c === 'ATDP') return 'AUTO, ISO 15765-4 (CAN 11/500)';
+    if (c === 'STI' || c === 'AT@9') return '?';
     if (c.startsWith('AT')) return 'OK';
     if (c === '03') return this.dtcFrame(0x43, this.stored);
     if (c === '07') return this.dtcFrame(0x47, this.pending);
