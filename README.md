@@ -105,3 +105,7 @@ app/src/ui/             theme and shared components
 ```
 
 Built with Expo (React Native) and TypeScript.
+
+## Licence
+
+[MIT](LICENSE)

@@ -53,5 +53,6 @@
     "testMatch": [
       "**/__tests__/**/*.test.ts"
     ]
-  }
+  },
+  "license": "MIT"
 }
