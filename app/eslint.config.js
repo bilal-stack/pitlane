@@ -9,14 +9,11 @@ module.exports = defineConfig([
   },
   {
     rules: {
-      // Warnings for now, not errors: these React Compiler rules flag two patterns the app uses
-      // on purpose in about fifteen places. A screen that starts loading in an effect sets a
-      // "busy" flag there, and the live timers read Date.now() while rendering. Each is to be
-      // reworked, a screen at a time; until then CI shows them without failing.
+      // A warning, not an error: five screens and the first scan start reading from the adapter (or a Bluetooth
+      // scan) as soon as they open, and set a "busy" flag from that effect. Fetching when a
+      // screen opens is what effects are for; the rest of this rule's findings have been
+      // reworked, so new ones show up in CI.
       'react-hooks/set-state-in-effect': 'warn',
-      'react-hooks/purity': 'warn',
-      // The graph keeps its sample buffer in a ref and reads it while drawing.
-      'react-hooks/refs': 'warn',
     },
   },
 ]);
