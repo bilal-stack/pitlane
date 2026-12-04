@@ -81,6 +81,11 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
 - **Trips:** start and stop recording; each trip shows distance, time, average and top speed,
   fuel used, fuel economy and cost (set your fuel price once). Fuel comes from the engine's air
   flow or fuel-rate sensor, so it is an estimate within about 10%.
+- **Automatic trips:** switch it on once and a trip starts by itself when the car moves off
+  (over 10 km/h for a few seconds) and stops half a minute after the engine is switched off, or
+  after a quarter of an hour parked with it running. The wait at the end is left out of the trip.
+  Stopping a trip by hand pauses it until the engine has been off, so it does not start again
+  straight away.
 - **Driving style score:** each trip gets a score out of 100 from its hard starts, hard stops,
   time spent idling and time above 3000 rpm, with the counts and tips on what cost the most
   points. Trips recorded before this feature get a score too. Trips under 1 km or 2 minutes are

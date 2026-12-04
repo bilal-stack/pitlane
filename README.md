@@ -57,6 +57,7 @@ The full list in plain words, for testers and the store listing, is in [FEATURES
 - Trips: distance, time, average and top speed, fuel used, economy and cost (from MAF or the
   fuel-rate sensor), with CSV export, and a driving style score from hard starts and stops,
   idling and high revs.
+- Automatic trips: start when the car moves off and stop when the engine is switched off.
 - Performance: 0-100 km/h (0-60 mph), 100-0 braking and the quarter mile, interpolated between
   readings, with your best times.
 

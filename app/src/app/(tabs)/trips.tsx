@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { Switch, TextInput, View } from 'react-native';
 import { useConnection } from '../../state/connection';
 import { useTrips } from '../../state/trips';
 import { distanceUnit, economyText, economyUnit, speedUnit, toDistance, toSpeed } from '../../obd/units';
@@ -63,15 +63,29 @@ export default function Trips() {
             <Stat value={recording.lastSpeed == null ? '—' : String(Math.round(toSpeed(recording.lastSpeed, units)))} unit={`${speedUnit(units)} now`} />
             <Stat value={recording.stats.litres == null ? '—' : recording.stats.litres.toFixed(2)} unit="litres" />
           </Row>
+          {recording.auto && <T v="small" style={{ marginTop: 10 }}>Started by itself. It stops half a minute after the engine is switched off.</T>}
           <Button label="Stop and save" kind="danger" onPress={onStop} style={{ marginTop: 14 }} />
           <T v="small" style={{ marginTop: 8 }}>Keep the app open: the phone pauses it in the background. The screen stays on while recording.</T>
         </Card>
       ) : status === 'connected' ? (
-        <Button label="Start recording a trip" onPress={() => { setNote(null); start(); }} />
+        <>
+          <Button label="Start recording a trip" onPress={() => { setNote(null); start(); }} />
+          {prefs.autoTrips && <T v="small">Automatic trips are on: a trip starts by itself when the car moves off.</T>}
+        </>
       ) : (
         <Notice text="Connect to your car to record a trip." />
       )}
       {note && <Notice text={note} />}
+
+      <Card>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <View style={{ flex: 1 }}>
+            <T style={{ fontFamily: F.semibold }}>Record trips automatically</T>
+            <T v="small">Starts when the car moves off and stops when the engine is switched off, while the app is open and connected.</T>
+          </View>
+          <Switch accessibilityLabel="Record trips automatically" value={prefs.autoTrips} onValueChange={(v) => setPrefs({ ...prefs, autoTrips: v })} trackColor={{ true: C.accent, false: C.surface2 }} thumbColor={C.text} />
+        </Row>
+      </Card>
 
       <Card>
         <T v="label">This month</T>

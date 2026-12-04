@@ -6,6 +6,8 @@ first one.
 ## Unreleased
 
 ### Added
+- Automatic trips: an option to start recording when the car moves off and stop when the engine
+  is switched off (or after 15 minutes parked), trimming the wait from the end.
 - Drive-cycle guide on the readiness screen: plain-words help per unfinished monitor, live
   conditions, a suggested drive, re-checking every 30 seconds, and a progress history per car
   (included in backups).

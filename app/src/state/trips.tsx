@@ -1,6 +1,7 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_PREFS, deleteTrip, loadPrefs, loadTrips, saveTrip, savePrefs, type Trip, type TripPrefs } from '../trips/store';
+import { AUTO_IDLE, autoStep, trimTail, type AutoState } from '../trips/autoTrips';
 import { downsample, tripStats, type Sample, type TripStats } from '../trips/tripMath';
 import { tripBelongs } from '../garage/garage';
 import { useConnection } from './connection';
@@ -9,12 +10,16 @@ import { useGarage } from './garage';
 /** Trips shorter than this are discarded on stop: an accidental tap, not a drive. */
 export const MIN_TRIP_S = 60;
 const SAMPLE_EVERY_MS = 1000;
+/** How often the car is checked for moving off while automatic trips are on and none is running. */
+const WATCH_EVERY_MS = 2000;
 const KEEP_AWAKE_TAG = 'trip';
 
 interface Recording {
   startedAt: number;
   stats: TripStats;
   lastSpeed: number | null;
+  /** Started by itself, because automatic trips are on. */
+  auto: boolean;
 }
 
 interface TripState {
@@ -23,7 +28,7 @@ interface TripState {
   allTrips: Trip[];
   prefs: TripPrefs;
   recording: Recording | null;
-  start(): void;
+  start(auto?: boolean): void;
   /** Ends the trip; returns the saved trip, or null if it was too short to keep. */
   stop(): Promise<Trip | null>;
   remove(id: string): Promise<void>;
@@ -48,16 +53,22 @@ export function TripProvider({ children }: { children: ReactNode }) {
   const running = useRef(false);
   const prefsRef = useRef(prefs);
   useEffect(() => { prefsRef.current = prefs; }, [prefs]);
+  const auto = useRef<AutoState>(AUTO_IDLE);
+  // After a trip stopped by hand, automatic trips wait for the engine to go off before starting
+  // another: otherwise stopping while still driving would start a new trip at once.
+  const holdUntilOff = useRef(false);
 
   useEffect(() => {
     loadTrips().then(setTrips);
     loadPrefs().then(setPrefsState);
   }, []);
 
-  const finish = useCallback(async (): Promise<Trip | null> => {
+  /** Ends the trip; an automatic stop passes when the drive really ended, to leave out the wait. */
+  const finish = useCallback(async (endAt?: number): Promise<Trip | null> => {
     running.current = false;
+    auto.current = AUTO_IDLE;
     deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => undefined);
-    const s = samples.current;
+    const s = trimTail(samples.current, endAt);
     samples.current = [];
     setRecording(null);
     if (s.length < 2 || (s[s.length - 1].t - s[0].t) / 1000 < MIN_TRIP_S) return null;
@@ -79,13 +90,14 @@ export function TripProvider({ children }: { children: ReactNode }) {
     return trip;
   }, [vin]);
 
-  const start = useCallback(() => {
+  const start = useCallback((byItself = false) => {
     if (!elm || running.current) return;
     running.current = true;
+    auto.current = AUTO_IDLE;
     vehicleAtStart.current = current?.id;
     samples.current = [];
     const startedAt = Date.now();
-    setRecording({ startedAt, stats: tripStats([], prefsRef.current.fuel, null), lastSpeed: null });
+    setRecording({ startedAt, stats: tripStats([], prefsRef.current.fuel, null), lastSpeed: null, auto: byItself });
     activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => undefined);
     const has = (pid: number) => !info?.supported.length || info.supported.includes(pid);
     const useRate = !!info?.supported.includes(0x5e);
@@ -97,14 +109,47 @@ export function TripProvider({ children }: { children: ReactNode }) {
         const fuelRate = useRate ? await elm.readPid(0x5e).catch(() => null) : null;
         const maf = !useRate && has(0x10) ? await elm.readPid(0x10).catch(() => null) : null;
         if (!running.current) break;
-        samples.current.push({ t: Date.now(), speed, rpm, maf, fuelRate });
+        const t = Date.now();
+        samples.current.push({ t, speed, rpm, maf, fuelRate });
         const p = prefsRef.current;
-        setRecording({ startedAt, stats: tripStats(samples.current, p.fuel, p.pricePerLitre), lastSpeed: speed });
+        setRecording({ startedAt, stats: tripStats(samples.current, p.fuel, p.pricePerLitre), lastSpeed: speed, auto: byItself });
+        if (p.autoTrips) {
+          const a = autoStep(auto.current, { at: t, speed, rpm }, true);
+          auto.current = a.state;
+          if (a.action === 'stop') { finish(a.endAt); break; }
+        }
         const wait = SAMPLE_EVERY_MS - (Date.now() - begun);
         if (wait > 0) await new Promise((r) => setTimeout(r, wait));
       }
     })();
-  }, [elm, info, current]);
+  }, [elm, info, current, finish]);
+
+  // Automatic trips: while connected and not recording, watch for the car moving off.
+  const startRef = useRef(start);
+  useEffect(() => { startRef.current = start; }, [start]);
+  const idle = recording == null;
+  useEffect(() => {
+    if (!prefs.autoTrips || status !== 'connected' || !elm || !idle) return;
+    let stop = false;
+    (async () => {
+      let s: AutoState = AUTO_IDLE;
+      while (!stop) {
+        const speed = await elm.readPid(0x0d).catch(() => null);
+        if (holdUntilOff.current) {
+          const rpm = await elm.readPid(0x0c).catch(() => null);
+          if ((rpm == null || rpm < 100) && (speed ?? 0) < 1) holdUntilOff.current = false;
+          await new Promise((res) => setTimeout(res, WATCH_EVERY_MS));
+          continue;
+        }
+        if (stop) return;
+        const r = autoStep(s, { at: Date.now(), speed, rpm: null }, false);
+        s = r.state;
+        if (r.action === 'start') { startRef.current(true); return; }
+        await new Promise((res) => setTimeout(res, WATCH_EVERY_MS));
+      }
+    })();
+    return () => { stop = true; };
+  }, [prefs.autoTrips, status, elm, idle]);
 
   // A dropped connection ends the trip and keeps what was recorded.
   useEffect(() => {
@@ -115,8 +160,14 @@ export function TripProvider({ children }: { children: ReactNode }) {
   const setPrefs = useCallback((p: TripPrefs) => { setPrefsState(p); savePrefs(p); }, []);
 
   const mine = useMemo(() => (current ? trips.filter((t) => tripBelongs(t, current, vehicles.length === 1)) : trips), [trips, current, vehicles.length]);
-  const value = useMemo(() => ({ trips: mine, allTrips: trips, prefs, recording, start, stop: finish, remove, setPrefs }),
-    [mine, trips, prefs, recording, start, finish, remove, setPrefs]);
+  const stop = useCallback(() => {
+    if (prefsRef.current.autoTrips) holdUntilOff.current = true;
+    return finish();
+  }, [finish]);
+  // A new connection is a new drive.
+  useEffect(() => { if (status !== 'connected') holdUntilOff.current = false; }, [status]);
+  const value = useMemo(() => ({ trips: mine, allTrips: trips, prefs, recording, start, stop, remove, setPrefs }),
+    [mine, trips, prefs, recording, start, stop, remove, setPrefs]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

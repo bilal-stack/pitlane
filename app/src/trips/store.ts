@@ -22,6 +22,8 @@ export interface TripPrefs {
   fuel: FuelType;
   pricePerLitre: number | null;
   currency: string;
+  /** Start a trip when the car moves off and stop it when the engine goes off. */
+  autoTrips: boolean;
 }
 
 const TRIPS = 'trips:v1';
@@ -29,7 +31,7 @@ const PREFS = 'trip-prefs:v1';
 /** Oldest trips drop off past this, so storage cannot grow without end. */
 export const MAX_TRIPS = 300;
 
-export const DEFAULT_PREFS: TripPrefs = { fuel: 'petrol', pricePerLitre: null, currency: 'EUR' };
+export const DEFAULT_PREFS: TripPrefs = { fuel: 'petrol', pricePerLitre: null, currency: 'EUR', autoTrips: false };
 
 async function read<T>(key: string, fallback: T): Promise<T> {
   try {
