@@ -11,7 +11,7 @@ export const demoCar = (): SimulatedElm | null => active;
 
 // PIDs this pretend car answers; 0x20 and 0x40 announce the next range.
 const SUPPORTED = [0x01, 0x04, 0x05, 0x06, 0x07, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x14, 0x15,
-  0x1f, 0x20, 0x21, 0x2f, 0x31, 0x33, 0x40, 0x42, 0x46];
+  0x1f, 0x20, 0x21, 0x2f, 0x30, 0x31, 0x33, 0x40, 0x42, 0x46, 0x4d, 0x4e];
 
 function mask(base: number): number[] {
   const out = [0, 0, 0, 0];
@@ -40,6 +40,8 @@ export class SimulatedElm implements Transport {
   /** Engine off since, or the starter pressed at; null while it runs. */
   private offAt: number | null = null;
   private crankAt: number | null = null;
+  /** When the codes were last cleared through the app; before that, long ago. */
+  private clearedAt: number | null = null;
 
   constructor(private readonly opts: { latencyMs?: number; now?: () => number } = {}) {
     // From the same clock as now(), so a test with its own clock drives the car through the loop.
@@ -62,6 +64,13 @@ export class SimulatedElm implements Transport {
   setEngine(on: boolean) {
     if (on && this.offAt != null) { this.offAt = null; this.crankAt = this.now(); }
     if (!on) { this.offAt = this.now(); this.crankAt = null; }
+  }
+
+  /** Distance, warm-ups and minutes since the codes were cleared: a month of driving, or since the app cleared them. */
+  private sinceClear() {
+    if (this.clearedAt == null) return { km: 1240, warmups: 52, minutes: 1880 };
+    const minutes = Math.floor((this.now() - this.clearedAt) / 60_000);
+    return { km: Math.round(minutes * 0.8), warmups: 0, minutes };
   }
 
   /** The voltage at the port: charging, a resting battery, or the starter's dip. */
@@ -101,7 +110,8 @@ export class SimulatedElm implements Transport {
     const warm = Math.min(88, 40 + (this.now() - this.start) / 2000);
     switch (pid) {
       case 0x00: case 0x20: case 0x40: return mask(pid);
-      case 0x01: return [0x02, 0x07, 0xe5, 0x04]; // MIL off, 2 codes, evap incomplete
+      // MIL off, 2 codes, evap incomplete; once cleared, no codes and every self-test starts over.
+      case 0x01: return this.clearedAt == null ? [0x02, 0x07, 0xe5, 0x04] : [0x00, 0x07, 0xe5, 0xe5];
       case 0x04: return [Math.round((d.load * 255) / 100)];
       case 0x05: return [Math.round(warm + 40)];
       case 0x06: return [128 + Math.round(Math.sin(d.t) * 3)];
@@ -118,10 +128,13 @@ export class SimulatedElm implements Transport {
       case 0x1f: { const v = Math.round((this.now() - this.start) / 1000); return [v >> 8, v & 0xff]; }
       case 0x21: return [0, 0];
       case 0x2f: return [158];
-      case 0x31: return [0x04, 0xd8];
+      case 0x30: return [this.sinceClear().warmups];
+      case 0x31: { const v = this.sinceClear().km; return [v >> 8, v & 0xff]; }
       case 0x33: return [101];
       case 0x42: { const v = Math.round(this.volts() * 1000); return [v >> 8, v & 0xff]; }
       case 0x46: return [52];
+      case 0x4d: return [0, 0];
+      case 0x4e: { const v = this.sinceClear().minutes; return [v >> 8, v & 0xff]; }
       default: return null;
     }
   }
@@ -187,7 +200,7 @@ export class SimulatedElm implements Transport {
     if (c === '03') return this.dtcFrame(0x43, this.stored);
     if (c === '07') return this.dtcFrame(0x47, this.pending);
     if (c === '0A') return this.dtcFrame(0x4a, []);
-    if (c === '04') { this.stored = []; this.pending = []; return this.frame([0x44]); }
+    if (c === '04') { this.stored = []; this.pending = []; this.clearedAt = this.now(); return this.frame([0x44]); }
     if (c === '0902') {
       return ['7E8 10 14 49 02 01 57 56 57', '7E8 21 5A 5A 5A 41 55 5A 47', '7E8 22 57 31 32 33 34 35 36'].join('\r');
     }

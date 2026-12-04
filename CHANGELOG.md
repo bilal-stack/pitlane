@@ -6,6 +6,10 @@ first one.
 ## Unreleased
 
 ### Added
+- Used car check: distance, warm-ups and engine time since codes were cleared, an earlier warning
+  light, permanent codes, self-tests, battery and a VIN comparison, with a verdict and a PDF. New
+  sensors: warm-ups since codes cleared, time since codes cleared, time with the warning light on.
+  The demo car's counters and self-tests now reset when its codes are cleared.
 - Running costs: other expenses per car alongside the fuel log and service bills, with totals by
   period and category, a 12-month chart and the cost per km.
 - Driving style: a score out of 100 per trip, from hard starts and stops, idling and high revs,

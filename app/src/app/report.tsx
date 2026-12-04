@@ -1,12 +1,10 @@
-import * as Print from 'expo-print';
-import * as Sharing from 'expo-sharing';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { carName } from '../obd/dtc';
 import { toDistance, distanceUnit } from '../obd/units';
 import { healthCheck, type HealthResult } from '../report/health';
-import { printHtmlOnWeb } from '../report/printWeb';
 import { reportHtml } from '../report/reportHtml';
+import { sharePdf } from '../report/sharePdf';
 import { useConnection } from '../state/connection';
 import { useSettings } from '../state/settings';
 import { Button, Card, Gauge, Notice, Row, Screen, T } from '../ui/components';
@@ -59,15 +57,9 @@ export default function Report() {
     setError(null);
     try {
       const html = reportHtml(snap.health, { car: carName(vin), vin, protocol: info?.protocol ?? null, at: snap.at, facts: snap.facts });
-      if (Platform.OS === 'web') {
-        await printHtmlOnWeb(html);
-      } else {
-        const { uri } = await Print.printToFileAsync({ html });
-        if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'Vehicle health report' });
-        else setError('Sharing is not available on this phone.');
-      }
-    } catch {
-      setError('Could not make the PDF.');
+      await sharePdf(html, 'Vehicle health report');
+    } catch (e) {
+      setError(e instanceof Error && /Sharing/.test(e.message) ? e.message : 'Could not make the PDF.');
     } finally {
       setSharing(false);
     }

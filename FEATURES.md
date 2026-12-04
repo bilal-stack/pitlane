@@ -44,6 +44,14 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
   you know if it will pass an inspection.
 - **On-board tests (Mode 06):** the car's own test results for oxygen sensors, catalyst, EGR, EVAP
   and misfires, each with its limits and a pass or fail. Cars with CAN (most from 2008 on).
+- **Used car check:** plug in before you buy. It finds out whether fault codes were **cleared
+  shortly before your visit** (a common way to hide a fault: the car counts the distance,
+  warm-ups and engine time since codes were last cleared), whether the warning light was on
+  earlier and went out, leftover permanent codes, unfinished self-tests, fault codes and the
+  battery. It also checks that the VIN matches the one on the papers. You get a plain verdict
+  ("No red flags", "A few things to ask about", "Ask questions before buying") with what to ask,
+  and a PDF to keep. It says plainly what it cannot see: rust, accident damage, wear, or a
+  wound-back odometer.
 - **Vehicle info:** VIN, model year and make, engine computer name, software calibration IDs and
   verification numbers, protocol and adapter.
 

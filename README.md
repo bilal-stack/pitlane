@@ -67,6 +67,8 @@ The full list in plain words, for testers and the store listing, is in [FEATURES
   category and month, with the cost per km.
 - Battery test: guided checks of the resting battery (state of charge), the dip while starting,
   and the alternator at idle and under load, with a history per car.
+- Used car check: before buying, catches codes cleared just before the viewing, an earlier
+  warning light, unfinished self-tests and a VIN that differs from the papers, with a PDF.
 - Health report: a score out of 100 with every finding behind it, shared as a PDF.
 - Service: reminders by distance and by months, whichever comes first, a log of work done with
   costs, and an odometer estimate from your last reading plus recorded trips.
