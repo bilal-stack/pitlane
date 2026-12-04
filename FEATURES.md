@@ -73,8 +73,7 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
   points. Trips recorded before this feature get a score too. Trips under 1 km or 2 minutes are
   not scored.
 - **This month's totals:** number of trips, distance, time, average fuel economy, cost and
-  driving style, and a
-  CSV export of any trip.
+  driving style, and a CSV export of any trip.
 - **Performance timing:** 0-100 km/h (0-60 mph), 100-0 braking and the quarter mile, worked out
   between readings for accuracy, with your best times kept. For tracks and closed roads only.
 
