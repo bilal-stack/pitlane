@@ -62,6 +62,8 @@ The full list in plain words, for testers and the store listing, is in [FEATURES
 **Ownership**
 - Fuel log: fill-ups, real consumption from full tank to full tank, cost per km and spending,
   and how far the trips' fuel estimate is off compared with the pump.
+- Battery test: guided checks of the resting battery (state of charge), the dip while starting,
+  and the alternator at idle and under load, with a history per car.
 - Health report: a score out of 100 with every finding behind it, shared as a PDF.
 - Service: reminders by distance and by months, whichever comes first, a log of work done with
   costs, and an odometer estimate from your last reading plus recorded trips.

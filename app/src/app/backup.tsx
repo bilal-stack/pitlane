@@ -105,7 +105,7 @@ export default function BackupScreen() {
       <Card>
         <T v="heading">Save a backup</T>
         <T v="small" style={{ marginTop: 4 }}>
-          One file with your cars, trips, fill-ups, service book, code history, data logs, alerts and settings.
+          One file with your cars, trips, fill-ups, service book, code history, battery tests, data logs, alerts and settings.
         </T>
         <Button label="Save a backup" style={{ marginTop: 12 }} busy={busy === 'save'} disabled={busy != null} onPress={save} />
       </Card>

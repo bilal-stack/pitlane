@@ -1,6 +1,14 @@
 import { hex2 } from '../obd/pids';
 import type { Transport } from './types';
 
+/** How long the demo car's starter turns before the engine fires. */
+export const DEMO_CRANK_MS = 1200;
+
+let active: SimulatedElm | null = null;
+
+/** The demo car while it is connected, for the screens' demo-only controls; null otherwise. */
+export const demoCar = (): SimulatedElm | null => active;
+
 // PIDs this pretend car answers; 0x20 and 0x40 announce the next range.
 const SUPPORTED = [0x01, 0x04, 0x05, 0x06, 0x07, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x14, 0x15,
   0x1f, 0x20, 0x21, 0x2f, 0x31, 0x33, 0x40, 0x42, 0x46];
@@ -27,17 +35,54 @@ export class SimulatedElm implements Transport {
   private stored = ['0171', '0420'];
   private pending = ['0300'];
   private headers = true;
+  /** When the drive loop began: the engine starting again starts it over, from idle. */
+  private loopStart: number;
+  /** Engine off since, or the starter pressed at; null while it runs. */
+  private offAt: number | null = null;
+  private crankAt: number | null = null;
 
   constructor(private readonly opts: { latencyMs?: number; now?: () => number } = {}) {
     // From the same clock as now(), so a test with its own clock drives the car through the loop.
     this.start = this.now();
+    this.loopStart = this.start;
+    active = this;
+  }
+
+  /** Engine state, for the demo controls. */
+  engine(): 'off' | 'cranking' | 'running' {
+    if (this.crankAt != null) {
+      if (this.now() - this.crankAt < DEMO_CRANK_MS) return 'cranking';
+      this.crankAt = null;
+      this.loopStart = this.now();
+    }
+    return this.offAt != null ? 'off' : 'running';
+  }
+
+  /** Demo only: turn the engine off (ignition stays on), or start it with the starter. */
+  setEngine(on: boolean) {
+    if (on && this.offAt != null) { this.offAt = null; this.crankAt = this.now(); }
+    if (!on) { this.offAt = this.now(); this.crankAt = null; }
+  }
+
+  /** The voltage at the port: charging, a resting battery, or the starter's dip. */
+  private volts(): number {
+    const e = this.engine();
+    if (e === 'off') return 12.6;
+    if (e === 'cranking') {
+      const ms = this.now() - (this.crankAt ?? 0);
+      // The first heave of the starter pulls hardest, then it settles while the engine turns.
+      return ms < 150 ? 12.5 - (ms / 150) * 2.1 : 10.6 + Math.sin(ms / 60) * 0.15;
+    }
+    return 14.2;
   }
 
   private now() { return this.opts.now ? this.opts.now() : Date.now(); }
 
   /** Speed and RPM from a 60-second loop. */
   private drive() {
-    const t = ((this.now() - this.start) / 1000) % 60;
+    const e = this.engine();
+    if (e !== 'running') return { t: 0, speed: 0, rpm: e === 'cranking' ? 240 : 0, load: 0 };
+    const t = ((this.now() - this.loopStart) / 1000) % 60;
     let speed: number;
     if (t < 8) speed = 0;
     // A hard pull to just past 100 (0-100 in about 8.6 s), a cruise, then a firm stop.
@@ -75,7 +120,7 @@ export class SimulatedElm implements Transport {
       case 0x2f: return [158];
       case 0x31: return [0x04, 0xd8];
       case 0x33: return [101];
-      case 0x42: return [0x37, 0x78];
+      case 0x42: { const v = Math.round(this.volts() * 1000); return [v >> 8, v & 0xff]; }
       case 0x46: return [52];
       default: return null;
     }
@@ -130,7 +175,7 @@ export class SimulatedElm implements Transport {
     const c = cmd.replace(/\s/g, '').toUpperCase();
     if (c === 'ATZ') return '\r\rELM327 v1.5';
     if (c === 'ATI') return 'ELM327 v1.5';
-    if (c === 'ATRV') return '14.2V';
+    if (c === 'ATRV') return `${this.volts().toFixed(1)}V`;
     if (c === 'ATDPN') return 'A6';
     if (c === 'ATH0') { this.headers = false; return 'OK'; }
     if (c === 'ATH1') { this.headers = true; return 'OK'; }
@@ -196,6 +241,7 @@ export class SimulatedElm implements Transport {
   }
 
   async close() {
+    if (active === this) active = null;
     this.listeners.clear();
   }
 }

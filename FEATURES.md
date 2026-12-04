@@ -82,6 +82,14 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
   instead of giving a wrong figure.
 - **Trip estimates checked against the pump:** once there is enough recorded driving inside
   measured tanks, the fuel log says how far the trips' fuel estimate is off ("reads 8% high").
+- **Battery test:** a guided check in four steps, read from the voltage at the plug.
+  1. Engine off: how charged the battery is (as a percentage).
+  2. Starting: how far the voltage drops while the starter turns, which shows a battery getting
+     weak before it leaves you stranded.
+  3. Idling: whether the alternator is charging.
+  4. Idling with the lights, fan and rear demister on: whether it keeps up.
+  Each step gets a verdict in plain words (it knows that many newer cars charge at a lower
+  voltage on purpose), and each car keeps a history of its tests. Any step can be skipped.
 - **Health report:** a score out of 100 with every finding behind it: warning light, fault codes,
   self-tests, battery and charging (alternator) voltage, engine temperature. Shared as a PDF.
 - **Service reminders:** by distance, by months, or both, whichever comes first, with ready-made
@@ -94,8 +102,8 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
 
 ## Your data
 
-- **Backup:** save everything (cars, trips, fill-ups, service book, code history, data logs,
-  alerts and settings) to one file, and keep it in Google Drive, an email or on a computer.
+- **Backup:** save everything (cars, trips, fill-ups, service book, code history, battery tests,
+  data logs, alerts and settings) to one file, and keep it in Google Drive, an email or on a computer.
 - **Restore** on a new phone or after a reset: the app shows what the backup holds and what will
   be replaced, and asks first. A damaged file, or one that is not a Pitlane backup, is refused
   whole, never half-restored. The paired adapter is not in the backup: pair it again.

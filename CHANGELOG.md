@@ -6,6 +6,9 @@ first one.
 ## Unreleased
 
 ### Added
+- Battery test: a guided check of the battery at rest, the voltage dip while starting, and
+  charging at idle and under load, with a verdict for each and a history per car. The demo car
+  can now be switched off and started for it.
 - Backup and restore: everything in one file, shared through the share sheet, and restored on a
   new phone after showing what will be replaced.
 - Fuel log: fill-ups per car, real consumption from full tank to full tank, cost per distance,

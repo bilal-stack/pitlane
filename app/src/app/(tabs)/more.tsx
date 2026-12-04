@@ -14,6 +14,7 @@ export default function More() {
       <ListRow icon="alert" title="Alerts" sub="Buzz when a sensor goes past a limit" onPress={() => router.push('/alerts')} />
       <ListRow icon="flip" title="HUD mode" sub="Speed on the windscreen at night" onPress={() => router.push('/hud')} />
       <ListRow icon="timer" title="Performance" sub="0-100, braking and ¼ mile times" onPress={() => router.push('/perf')} />
+      <ListRow icon="battery" title="Battery test" sub="Battery, starting and charging" onPress={() => router.push('/battery')} />
       <ListRow icon="report" title="Health report" sub="A score and a PDF to share" onPress={() => router.push('/report')} />
       <ListRow icon="fuel" title="Fuel log" sub="Fill-ups, real consumption and cost" onPress={() => router.push('/fuel')} />
       <ListRow icon="wrench" title="Service" sub="Reminders and a log of work done" onPress={() => router.push('/service')} />
