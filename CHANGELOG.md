@@ -6,6 +6,8 @@ first one.
 ## Unreleased
 
 ### Added
+- Running costs: other expenses per car alongside the fuel log and service bills, with totals by
+  period and category, a 12-month chart and the cost per km.
 - Driving style: a score out of 100 per trip, from hard starts and stops, idling and high revs,
   with tips, shown on each trip, in the trip list and as the month's average. Older trips are
   scored from their stored readings.

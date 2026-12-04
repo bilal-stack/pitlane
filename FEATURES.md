@@ -86,6 +86,11 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
   instead of giving a wrong figure.
 - **Trip estimates checked against the pump:** once there is enough recorded driving inside
   measured tanks, the fuel log says how far the trips' fuel estimate is off ("reads 8% high").
+- **Running costs:** what each car really costs to keep. Fill-ups from the fuel log and bills
+  from the service log are counted automatically; add anything else yourself (insurance, road tax,
+  repairs, tyres, parking, tolls, washing). See the total for this month, this year, the last 12
+  months or all time, split by category with each one's share, a chart of the last 12 months,
+  and the **cost per km** (or mile) from the odometer readings you have logged.
 - **Battery test:** a guided check in four steps, read from the voltage at the plug.
   1. Engine off: how charged the battery is (as a percentage).
   2. Starting: how far the voltage drops while the starter turns, which shows a battery getting
@@ -106,7 +111,7 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
 
 ## Your data
 
-- **Backup:** save everything (cars, trips, fill-ups, service book, code history, battery tests,
+- **Backup:** save everything (cars, trips, fill-ups, service book, expenses, code history, battery tests,
   data logs, alerts and settings) to one file, and keep it in Google Drive, an email or on a computer.
 - **Restore** on a new phone or after a reset: the app shows what the backup holds and what will
   be replaced, and asks first. A damaged file, or one that is not a Pitlane backup, is refused

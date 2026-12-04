@@ -19,6 +19,7 @@ const stored: [string, string | null][] = [
   ['fuel:v1:a', '[{"id":"f1"},{"id":"f2"}]'],
   ['fuel:v1:b', '[{"id":"f3"}]'],
   ['battery:v1:a', '[{"id":"t1"}]'],
+  ['costs:v1:a', '[{"id":"c1"},{"id":"c2"}]'],
   ['service:v1:a', '{"items":[],"records":[{"id":"r"}],"readings":[]}'],
   ['sensor-logs', '[{"id":"1"}]'],
   ['sensor-log:1', '[{"t":1,"v":[1]}]'],
@@ -32,7 +33,7 @@ describe('making a backup', () => {
   it('takes the user data and leaves out what belongs to the phone', () => {
     const b = makeBackup(stored, 1000);
     expect(b).toMatchObject({ app: 'pitlane', format: BACKUP_FORMAT, createdAt: 1000 });
-    expect(Object.keys(b.entries).sort()).toEqual(['battery:v1:a', 'fuel:v1:a', 'fuel:v1:b', 'garage:v1', 'sensor-log:1', 'sensor-logs', 'service:v1:a', 'settings:v1', 'trips:v1']);
+    expect(Object.keys(b.entries).sort()).toEqual(['battery:v1:a', 'costs:v1:a', 'fuel:v1:a', 'fuel:v1:b', 'garage:v1', 'sensor-log:1', 'sensor-logs', 'service:v1:a', 'settings:v1', 'trips:v1']);
     expect(b.entries['trips:v1']).toBe(stored[2][1]);
   });
 
@@ -74,8 +75,8 @@ describe('restoring', () => {
 
   it('says what a backup holds before restoring it', () => {
     const c = describeBackup(makeBackup(stored, 1).entries);
-    expect(c).toEqual({ cars: 2, trips: 3, fillUps: 3, serviceRecords: 1, logs: 1, alerts: 0, batteryTests: 1 });
-    expect(contentsText(c)).toBe('2 cars, 3 trips, 3 fill-ups, 1 service record, 1 data log, 1 battery test');
+    expect(c).toEqual({ cars: 2, trips: 3, fillUps: 3, serviceRecords: 1, logs: 1, alerts: 0, batteryTests: 1, expenses: 2 });
+    expect(contentsText(c)).toBe('2 cars, 3 trips, 3 fill-ups, 1 service record, 1 data log, 2 expenses, 1 battery test');
     expect(contentsText(describeBackup({ 'settings:v1': '{}' }))).toBe('Settings only');
   });
 });
@@ -108,7 +109,7 @@ describe('every stored key is accounted for', () => {
   }
 
   it('finds the keys it should (the guard itself works)', () => {
-    expect([...literals]).toEqual(expect.arrayContaining(['settings:v1', 'trips:v1', 'last-adapter', 'onboarded', 'sensor-logs', 'fuel:v1:', 'battery:v1:', 'service:v1:', 'codes:v1:', 'sensor-log:']));
+    expect([...literals]).toEqual(expect.arrayContaining(['settings:v1', 'trips:v1', 'last-adapter', 'onboarded', 'sensor-logs', 'fuel:v1:', 'costs:v1:', 'battery:v1:', 'service:v1:', 'codes:v1:', 'sensor-log:']));
   });
 
   it.each([...literals])('%s', (key) => {
