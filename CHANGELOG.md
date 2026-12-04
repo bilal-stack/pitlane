@@ -6,6 +6,9 @@ first one.
 ## Unreleased
 
 ### Added
+- Driving style: a score out of 100 per trip, from hard starts and stops, idling and high revs,
+  with tips, shown on each trip, in the trip list and as the month's average. Older trips are
+  scored from their stored readings.
 - Battery test: a guided check of the battery at rest, the voltage dip while starting, and
   charging at idle and under load, with a verdict for each and a history per car. The demo car
   can now be switched off and started for it.

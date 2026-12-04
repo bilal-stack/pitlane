@@ -68,7 +68,12 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
 - **Trips:** start and stop recording; each trip shows distance, time, average and top speed,
   fuel used, fuel economy and cost (set your fuel price once). Fuel comes from the engine's air
   flow or fuel-rate sensor, so it is an estimate within about 10%.
-- **This month's totals:** number of trips, distance, time, average fuel economy and cost, and a
+- **Driving style score:** each trip gets a score out of 100 from its hard starts, hard stops,
+  time spent idling and time above 3000 rpm, with the counts and tips on what cost the most
+  points. Trips recorded before this feature get a score too. Trips under 1 km or 2 minutes are
+  not scored.
+- **This month's totals:** number of trips, distance, time, average fuel economy, cost and
+  driving style, and a
   CSV export of any trip.
 - **Performance timing:** 0-100 km/h (0-60 mph), 100-0 braking and the quarter mile, worked out
   between readings for accuracy, with your best times kept. For tracks and closed roads only.

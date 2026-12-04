@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { useConnection } from '../../state/connection';
 import { useTrips } from '../../state/trips';
 import { distanceUnit, economyText, economyUnit, speedUnit, toDistance, toSpeed } from '../../obd/units';
 import { useSettings } from '../../state/settings';
 import { monthTotals, type Trip } from '../../trips/store';
+import { averageScore, drivingStyle } from '../../trips/drivingStyle';
 import { formatDuration } from '../../trips/tripMath';
 import { Button, Card, Chip, Icon, Notice, Row, Screen, Segmented, Sparkline, T } from '../../ui/components';
 import { money, parsePrice } from '../../ui/money';
@@ -31,6 +32,9 @@ export default function Trips() {
   const [editing, setEditing] = useState(false);
   const [price, setPrice] = useState(prefs.pricePerLitre?.toString() ?? '');
   const month = monthTotals(trips);
+  // Worked out from each trip's samples, so trips recorded before scoring existed get one too.
+  const scores = useMemo(() => new Map(trips.map((t) => [t.id, drivingStyle(t.samples, t.stats).score])), [trips]);
+  const monthScore = averageScore(month.trips.map((t) => ({ score: scores.get(t.id) ?? null, km: t.stats.distanceKm })));
 
   const onStop = async () => {
     const saved = await stop();
@@ -76,6 +80,7 @@ export default function Trips() {
           <Stat value={formatDuration(month.durationS)} unit="driving" />
           <Stat value={economyText(month.economy, units)} unit={economyUnit(units)} />
           <Stat value={month.cost == null ? '—' : money(month.cost, prefs.currency)} unit="fuel" />
+          <Stat value={monthScore == null ? '—' : String(monthScore)} unit="style" />
         </Row>
       </Card>
 
@@ -127,6 +132,7 @@ export default function Trips() {
                     {toDistance(t.stats.distanceKm, units).toFixed(1)} {du} · {formatDuration(t.stats.durationS)}{t.stats.economy != null ? ` · ${economyText(t.stats.economy, units)} ${economyUnit(units)}` : ''}
                   </T>
                 </View>
+                {scores.get(t.id) != null && <Chip label={String(scores.get(t.id))} tone={scores.get(t.id)! >= 80 ? 'ok' : scores.get(t.id)! >= 60 ? 'accent' : 'danger'} />}
                 <Icon name="right" size={20} color={C.muted} />
               </Row>
             </Card>

@@ -71,6 +71,7 @@ export function monthTotals(trips: Trip[], now = new Date()) {
   const fuelKm = withFuel.reduce((a, t) => a + t.stats.distanceKm, 0);
   const costed = inMonth.filter((t) => t.stats.cost != null);
   return {
+    trips: inMonth,
     count: inMonth.length,
     km,
     durationS: s,
