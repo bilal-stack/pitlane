@@ -12,7 +12,7 @@ export const BACKUP_KEYS = [
 ] as const;
 
 /** Stored per car or per log, under a key starting with one of these. */
-export const BACKUP_PREFIXES = ['service:v1:', 'codes:v1:', 'fuel:v1:', 'costs:v1:', 'battery:v1:', 'sensor-log:'] as const;
+export const BACKUP_PREFIXES = ['service:v1:', 'codes:v1:', 'fuel:v1:', 'costs:v1:', 'battery:v1:', 'readiness:v1:', 'sensor-log:'] as const;
 
 /**
  * Kept out on purpose: they belong to the phone, not to the user's data. The paired adapter's

@@ -6,6 +6,9 @@ first one.
 ## Unreleased
 
 ### Added
+- Drive-cycle guide on the readiness screen: plain-words help per unfinished monitor, live
+  conditions, a suggested drive, re-checking every 30 seconds, and a progress history per car
+  (included in backups).
 - Used car check: distance, warm-ups and engine time since codes were cleared, an earlier warning
   light, permanent codes, self-tests, battery and a VIN comparison, with a verdict and a PDF. New
   sensors: warm-ups since codes cleared, time since codes cleared, time with the warning light on.

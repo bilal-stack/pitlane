@@ -42,6 +42,11 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
   coming back after being cleared.
 - **Emissions readiness:** which of the car's self-tests have finished, for petrol and diesel, so
   you know if it will pass an inspection.
+- **Drive-cycle guide:** after codes are cleared or the battery is changed, the self-tests start
+  over. For each unfinished one the app says in plain words what driving it needs, shows live
+  whether its conditions are met (engine warm, fuel between ¼ and ¾, mild weather, steady speed,
+  a cold start), and suggests one drive that covers them all. It reads the tests again every 30
+  seconds while open, says which ones have finished, and keeps a progress history per car.
 - **On-board tests (Mode 06):** the car's own test results for oxygen sensors, catalyst, EGR, EVAP
   and misfires, each with its limits and a pass or fail. Cars with CAN (most from 2008 on).
 - **Used car check:** plug in before you buy. It finds out whether fault codes were **cleared

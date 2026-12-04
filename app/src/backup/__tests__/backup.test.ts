@@ -109,7 +109,7 @@ describe('every stored key is accounted for', () => {
   }
 
   it('finds the keys it should (the guard itself works)', () => {
-    expect([...literals]).toEqual(expect.arrayContaining(['settings:v1', 'trips:v1', 'last-adapter', 'onboarded', 'sensor-logs', 'fuel:v1:', 'costs:v1:', 'battery:v1:', 'service:v1:', 'codes:v1:', 'sensor-log:']));
+    expect([...literals]).toEqual(expect.arrayContaining(['settings:v1', 'trips:v1', 'last-adapter', 'onboarded', 'sensor-logs', 'fuel:v1:', 'costs:v1:', 'battery:v1:', 'readiness:v1:', 'service:v1:', 'codes:v1:', 'sensor-log:']));
   });
 
   it.each([...literals])('%s', (key) => {

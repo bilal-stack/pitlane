@@ -15,6 +15,7 @@ import { TripProvider } from '../state/trips';
 import { LoggerProvider } from '../state/logger';
 import { AlertsProvider } from '../state/alerts';
 import { CostsProvider } from '../state/costs';
+import { ReadinessProvider } from '../state/readiness';
 import { FuelProvider } from '../state/fuel';
 import { DataRoot } from '../state/dataRoot';
 import { AlertBanner } from '../ui/AlertBanner';
@@ -44,10 +45,12 @@ export default function RootLayout() {
         <ServiceProvider>
         <FuelProvider>
         <CostsProvider>
+        <ReadinessProvider>
           <ScreenOnWhileConnected />
           <StatusBar style="light" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'fade' }} />
           <AlertBanner />
+        </ReadinessProvider>
         </CostsProvider>
         </FuelProvider>
         </ServiceProvider>
