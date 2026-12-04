@@ -60,6 +60,11 @@ export class SimulatedElm implements Transport {
     return this.offAt != null ? 'off' : 'running';
   }
 
+  /** Demo only: the car's true speed, unrounded, for the demo GPS. */
+  trueSpeed(): number {
+    return this.drive().speed;
+  }
+
   /** Demo only: turn the engine off (ignition stays on), or start it with the starter. */
   setEngine(on: boolean) {
     if (on && this.offAt != null) { this.offAt = null; this.crankAt = this.now(); }

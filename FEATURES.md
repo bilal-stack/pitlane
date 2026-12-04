@@ -93,7 +93,12 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
 - **This month's totals:** number of trips, distance, time, average fuel economy, cost and
   driving style, and a CSV export of any trip.
 - **Performance timing:** 0-100 km/h (0-60 mph), 100-0 braking and the quarter mile, worked out
-  between readings for accuracy, with your best times kept. For tracks and closed roads only.
+  between readings for accuracy (including the moment the car really moved off), with your best
+  times kept. For tracks and closed roads only.
+- **GPS timing:** switch on the phone's GPS in Performance and runs are timed from GPS speed
+  whenever its signal is good, which tyre size and wheelspin do not throw off; otherwise from the
+  car's own speed. The screen shows the signal (accuracy and fixes a second), marks GPS runs, and
+  says how far the car's own speed reading is from GPS, measured at a steady speed.
 
 ## Owning the car
 
@@ -147,8 +152,10 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
 
 - No account, no sign-in, no cloud, no tracking. Your data goes somewhere else only when you
   save a backup and choose where to put it.
-- The app never reads your location. Android 11 and older only ask for the location permission
-  because Android requires it to search for Bluetooth devices.
+- Your location is read only on the Performance screen, and only if you switch GPS on there. The
+  app uses its speed for timing; positions are never stored or sent anywhere, and nothing runs in
+  the background. Android 11 and older also ask for the location permission because Android
+  requires it to search for Bluetooth devices.
 
 ## Limits worth saying up front
 

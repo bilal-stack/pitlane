@@ -59,7 +59,8 @@ The full list in plain words, for testers and the store listing, is in [FEATURES
   idling and high revs.
 - Automatic trips: start when the car moves off and stop when the engine is switched off.
 - Performance: 0-100 km/h (0-60 mph), 100-0 braking and the quarter mile, interpolated between
-  readings, with your best times.
+  readings, with your best times; optionally timed from the phone's GPS, which also shows how far
+  the car's speed reading is off.
 
 **Ownership**
 - Fuel log: fill-ups, real consumption from full tank to full tank, cost per km and spending,
@@ -82,9 +83,9 @@ The full list in plain words, for testers and the store listing, is in [FEATURES
 **Your data:** back up everything to one file and restore it on a new phone (Settings →
 Backup).
 
-**Privacy:** no account, no cloud. Everything stays on the phone. The app never reads your
-location; Android 11 and older only ask for it because they require it to search for Bluetooth
-devices.
+**Privacy:** no account, no cloud. Everything stays on the phone. The app reads your location
+only on the Performance screen, and only if you switch GPS on there, for its speed; positions are
+never stored. Android 11 and older also ask for location to search for Bluetooth devices.
 
 **Planned:** a home-screen widget and
 banner ads on the parked screens only (never on the driving screens), with a one-time purchase to

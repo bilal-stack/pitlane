@@ -13,9 +13,9 @@ export async function loadRuns(): Promise<PerfRun[]> {
   }
 }
 
-/** Newest first; the oldest drop off past MAX_RUNS. */
+/** Newest first; the oldest drop off past MAX_RUNS. Saving the same run twice keeps one. */
 export async function saveRun(run: PerfRun): Promise<PerfRun[]> {
-  const runs = [run, ...(await loadRuns())].slice(0, MAX_RUNS);
+  const runs = [run, ...(await loadRuns()).filter((r) => !(r.at === run.at && r.mode === run.mode))].slice(0, MAX_RUNS);
   await AsyncStorage.setItem(KEY, JSON.stringify(runs)).catch(() => undefined);
   return runs;
 }

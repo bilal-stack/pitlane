@@ -10,10 +10,12 @@ export interface Settings {
   dashboardTiles: number[];
   /** Keep the screen on while connected (driving screens always keep it on). */
   keepAwake: boolean;
+  /** Time performance runs from the phone's GPS when its signal is good. */
+  perfGps: boolean;
 }
 
 const KEY = 'settings:v1';
-const DEFAULTS: Settings = { units: METRIC, dashboardTiles: DEFAULT_TILES, keepAwake: true };
+const DEFAULTS: Settings = { units: METRIC, dashboardTiles: DEFAULT_TILES, keepAwake: true, perfGps: false };
 
 interface Ctx extends Settings {
   update(patch: Partial<Settings>): void;

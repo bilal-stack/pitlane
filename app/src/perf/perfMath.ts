@@ -21,6 +21,8 @@ export interface PerfRun {
   endSpeed: number;
   samples: number;
   at: number;
+  /** What the speed came from; runs saved before GPS existed are the car's. */
+  source?: 'car' | 'gps';
 }
 
 export const QUARTER_MILE_M = 402.336;
@@ -32,9 +34,17 @@ const LIFT_KMH = 5;
 export type PerfPhase =
   | { kind: 'wait' } // accel: waiting for the car to stop. brake: waiting to reach the target.
   | { kind: 'ready' } // accel: stopped, ready. brake: at or above the target.
-  | { kind: 'running'; t0: number; prevT: number; prevV: number; distance: number; peak: number; samples: number }
+  | {
+    kind: 'running'; t0: number; prevT: number; prevV: number; distance: number; peak: number; samples: number;
+    /**
+     * Accel runs: the last standstill and the first moving reading, kept until the second moving
+     * reading says when the car really moved off. Undefined before the first moving reading,
+     * null once the start is settled.
+     */
+    refine?: { zeroT: number; t: number; v: number } | null;
+  }
   | { kind: 'done'; run: PerfRun }
-  | { kind: 'aborted'; reason: 'lifted' | 'too_long' | 'sped_up' };
+  | { kind: 'aborted'; reason: 'lifted' | 'too_long' | 'sped_up' | 'signal' };
 
 export interface PerfState { mode: PerfMode; target: number; phase: PerfPhase }
 
@@ -71,24 +81,34 @@ export function perfStep(s: PerfState, t: number, v: number, last?: { t: number;
       return perfStep(run, t, v);
     }
     // running
-    const samples = p.samples + 1;
-    const d = p.distance + metres(p.prevT, p.prevV, t, v);
+    let q = p;
+    // The second moving reading: the car moved off where the line through the first two moving
+    // readings meets zero, not at the last standstill reading, which at one reading a second can
+    // be most of a second earlier. Never before that standstill, nor after the first moving one.
+    if (q.refine && t > q.refine.t) {
+      const { zeroT, t: t1, v: v1 } = q.refine;
+      const slope = (v - v1) / (t - t1);
+      const t0 = slope > 0 ? Math.max(zeroT, Math.min(t1, t1 - v1 / slope)) : q.t0;
+      q = { ...q, t0, distance: metres(t0, 0, t1, v1), refine: null };
+    }
+    const samples = q.samples + 1;
+    const d = q.distance + metres(q.prevT, q.prevV, t, v);
     if (s.mode === 'accel' && v >= s.target) {
-      const tc = cross(p.prevT, p.prevV, t, v, s.target);
-      const dc = p.distance + metres(p.prevT, p.prevV, tc, s.target);
-      return set({ kind: 'done', run: { mode: s.mode, target: s.target, time: (tc - p.t0) / 1000, distance: dc, endSpeed: s.target, samples, at: t } });
+      const tc = cross(q.prevT, q.prevV, t, v, s.target);
+      const dc = q.distance + metres(q.prevT, q.prevV, tc, s.target);
+      return set({ kind: 'done', run: { mode: s.mode, target: s.target, time: (tc - q.t0) / 1000, distance: dc, endSpeed: s.target, samples, at: t } });
     }
     if (s.mode === 'quarter' && d >= QUARTER_MILE_M) {
       // Where between the two readings the line was crossed, by distance.
-      const step = d - p.distance;
-      const f = step > 0 ? (QUARTER_MILE_M - p.distance) / step : 1;
-      const tc = p.prevT + f * (t - p.prevT);
-      const vc = p.prevV + f * (v - p.prevV);
-      return set({ kind: 'done', run: { mode: s.mode, target: 0, time: (tc - p.t0) / 1000, distance: QUARTER_MILE_M, endSpeed: vc, samples, at: t } });
+      const step = d - q.distance;
+      const f = step > 0 ? (QUARTER_MILE_M - q.distance) / step : 1;
+      const tc = q.prevT + f * (t - q.prevT);
+      const vc = q.prevV + f * (v - q.prevV);
+      return set({ kind: 'done', run: { mode: s.mode, target: 0, time: (tc - q.t0) / 1000, distance: QUARTER_MILE_M, endSpeed: vc, samples, at: t } });
     }
-    if ((t - p.t0) / 1000 > MAX_RUN_S) return set({ kind: 'aborted', reason: 'too_long' });
-    if (v < p.peak - LIFT_KMH || v === 0) return set({ kind: 'aborted', reason: 'lifted' });
-    return set({ ...p, prevT: t, prevV: v, distance: d, peak: Math.max(p.peak, v), samples });
+    if ((t - q.t0) / 1000 > MAX_RUN_S) return set({ kind: 'aborted', reason: 'too_long' });
+    if (v < q.peak - LIFT_KMH || v === 0) return set({ kind: 'aborted', reason: 'lifted' });
+    return set({ ...q, prevT: t, prevV: v, distance: d, peak: Math.max(q.peak, v), samples, refine: q.refine === undefined ? { zeroT: q.t0, t, v } : q.refine });
   }
 
   // Braking: reach the target, then time from passing back through it to a stop.

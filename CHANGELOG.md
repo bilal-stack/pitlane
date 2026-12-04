@@ -6,6 +6,14 @@ first one.
 ## Unreleased
 
 ### Added
+- GPS timing on the Performance screen: runs timed from the phone's GPS speed when its signal is
+  good (otherwise the car's), the signal shown, GPS runs marked, and the car's speed reading
+  compared with GPS at a steady speed. Location is asked for only when GPS is switched on there,
+  never in the background and never stored. The demo car has a pretend GPS.
+- Performance runs now start the clock when the car really moved off, worked out from the first
+  two moving readings, instead of at the last standstill reading (up to a second early at one
+  reading a second).
+
 - Automatic trips: an option to start recording when the car moves off and stop when the engine
   is switched off (or after 15 minutes parked), trimming the wait from the end.
 - Drive-cycle guide on the readiness screen: plain-words help per unfinished monitor, live
@@ -48,6 +56,7 @@ first one.
 - The trip and data-logger recording clocks tick every second on their own.
 
 ### Fixed
+- A finished performance run could be saved twice if the screen was rebuilt.
 - The demo car ignored a clock given to it, so tests could not move it through its drive.
 - Two quick changes to the garage could each read the garage as it was before the other.
 - The Android build: `react-native-bluetooth-classic` now generates its BuildConfig (patched).

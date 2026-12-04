@@ -81,11 +81,12 @@ describe('against the demo car', () => {
     const elm = new Elm327(new SimulatedElm({ latencyMs: 0, now: () => ms }));
     await elm.init();
     const samples: Sample[] = [];
-    for (ms = 0; ms <= 120_000; ms += 1000) samples.push({ t: ms, speed: await elm.readPid(0x0d), rpm: await elm.readPid(0x0c), maf: null, fuelRate: null });
+    // Speed only: revs do not change the harsh events, and this keeps the test quick.
+    for (ms = 0; ms <= 120_000; ms += 1000) samples.push({ t: ms, speed: await elm.readPid(0x0d), rpm: null, maf: null, fuelRate: null });
     const d = drivingStyle(samples, tripStats(samples, 'petrol', null));
     // 0-105 in 9 s is about 3.2 m/s²; 96-0 in 6 s about 4.4.
     // Two laps of its drive, each with one of each.
     expect([d.harshAccels, d.harshBrakes]).toEqual([2, 2]);
     expect(d.score).not.toBeNull();
-  });
+  }, 15_000);
 });

@@ -20,6 +20,23 @@ describe('0-100', () => {
     expect(s.phase.run.samples).toBe(5);
   });
 
+  it('finds when the car really moved off between two readings, from the first two moving ones', () => {
+    // 3 m/s² from 2.4 s, read once a second as a phone's GPS does: 100 km/h is 9.26 s after moving off.
+    const v = (t: number) => Math.max(0, 10.8 * (t - 2.4));
+    const s = run(perfInit('accel', 100), Array.from({ length: 14 }, (_, i): [number, number] => [i, v(i)]));
+    expect(s.phase.kind).toBe('done');
+    if (s.phase.kind !== 'done') return;
+    // Timing from the last standstill reading (2 s) would say 9.66 s.
+    expect(s.phase.run.time).toBeCloseTo(100 / 10.8, 2);
+  });
+
+  it('never starts the clock before the last standstill reading', () => {
+    // A jump off the line, then slower: the line through the first two moving readings (30 then
+    // 40) meets zero at -1 s, before the car was last seen standing at 1 s.
+    const s = run(perfInit('accel', 100), [[0, 0], [1, 0], [2, 30], [3, 40], [4, 80], [5, 104]]);
+    expect(s.phase.kind === 'done' && s.phase.run.time).toBeCloseTo(3.83, 2);
+  });
+
   it('does not start while rolling', () => {
     expect(run(perfInit('accel', 100), [[0, 20], [1, 60], [2, 110]]).phase.kind).toBe('wait');
   });
