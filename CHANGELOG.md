@@ -6,6 +6,12 @@ first one.
 ## Unreleased
 
 ### Added
+- Background recording: trips (and automatic trips) keep recording with the screen off or another
+  app open, through a foreground service with a notification. A switch on the Trips tab turns it
+  off. Android only; it needs a new build.
+- Service notifications: a "Notify me" switch on the Service screen. Due soon and due, by date
+  (scheduled with the phone, at 9:00) and by distance (after the trip that crosses the line),
+  each once, starting afresh when the job is marked done.
 - GPS timing on the Performance screen: runs timed from the phone's GPS speed when its signal is
   good (otherwise the car's), the signal shown, GPS runs marked, and the car's speed reading
   compared with GPS at a steady speed. Location is asked for only when GPS is switched on there,

@@ -16,9 +16,10 @@ export const BACKUP_PREFIXES = ['service:v1:', 'codes:v1:', 'fuel:v1:', 'costs:v
 
 /**
  * Kept out on purpose: they belong to the phone, not to the user's data. The paired adapter's
- * Bluetooth address means nothing on another phone, and onboarding is shown once per install.
+ * Bluetooth address means nothing on another phone, onboarding is shown once per install, and
+ * which service reminders this phone has shown or scheduled says nothing about another phone.
  */
-export const DEVICE_KEYS = ['last-adapter', 'onboarded'] as const;
+export const DEVICE_KEYS = ['last-adapter', 'onboarded', 'service-reminders:v1'] as const;
 
 export const isBackupKey = (key: string) =>
   (BACKUP_KEYS as readonly string[]).includes(key) || BACKUP_PREFIXES.some((p) => key.startsWith(p));

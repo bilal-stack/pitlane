@@ -58,6 +58,13 @@
           "isIosBackgroundLocationEnabled": false,
           "motionUsagePermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#FFB020"
+        }
       ]
     ],
     "experiments": {

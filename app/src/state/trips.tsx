@@ -4,7 +4,11 @@ import { DEFAULT_PREFS, deleteTrip, loadPrefs, loadTrips, saveTrip, savePrefs, t
 import { AUTO_IDLE, autoStep, trimTail, type AutoState } from '../trips/autoTrips';
 import { downsample, tripStats, type Sample, type TripStats } from '../trips/tripMath';
 import { tripBelongs } from '../garage/garage';
+import { BACKGROUND_SUPPORTED, startTripService, stopTripService } from '../../modules/trip-service';
+import { distanceUnit, toDistance } from '../obd/units';
+import { serviceNote, wantsService } from '../trips/background';
 import { useConnection } from './connection';
+import { useSettings } from './settings';
 import { useGarage } from './garage';
 
 /** Trips shorter than this are discarded on stop: an accidental tap, not a drive. */
@@ -39,12 +43,14 @@ const Ctx = createContext<TripState | null>(null);
 
 /**
  * Records trips while connected. The loop lives here, not in a screen, so switching
- * tabs does not stop a trip. It needs the app open: the phone pauses JavaScript in the
- * background, which is why the screen is kept awake while recording.
+ * tabs does not stop a trip. On Android a foreground service (modules/trip-service) keeps the
+ * app running with the screen off; elsewhere the app must stay open, which is why the screen is
+ * kept awake while recording.
  */
 export function TripProvider({ children }: { children: ReactNode }) {
   const { elm, info, vin, status } = useConnection();
   const { current, vehicles } = useGarage();
+  const { backgroundTrips, units } = useSettings();
   const vehicleAtStart = useRef<string | undefined>(undefined);
   const [trips, setTrips] = useState<Trip[]>([]);
   const [prefs, setPrefsState] = useState<TripPrefs>(DEFAULT_PREFS);
@@ -155,6 +161,22 @@ export function TripProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (running.current && status !== 'connected') finish();
   }, [status, finish]);
+
+  // The Android service that keeps recording with the screen off, and its notification.
+  const serviceInput = {
+    enabled: backgroundTrips, supported: BACKGROUND_SUPPORTED, connected: status === 'connected', autoTrips: prefs.autoTrips,
+    recording: recording ? { durationS: recording.stats.durationS, distanceKm: recording.stats.distanceKm } : null,
+  };
+  const note = wantsService(serviceInput)
+    ? serviceNote(serviceInput, (km) => `${toDistance(km, units).toFixed(1)} ${distanceUnit(units)}`)
+    : null;
+  const noteTitle = note?.title ?? null;
+  const noteText = note?.text ?? '';
+  useEffect(() => {
+    if (noteTitle == null) stopTripService();
+    else startTripService(noteTitle, noteText);
+  }, [noteTitle, noteText]);
+  useEffect(() => () => stopTripService(), []);
 
   const remove = useCallback(async (id: string) => setTrips(await deleteTrip(id)), []);
   const setPrefs = useCallback((p: TripPrefs) => { setPrefsState(p); savePrefs(p); }, []);

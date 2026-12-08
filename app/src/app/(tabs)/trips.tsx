@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Switch, TextInput, View } from 'react-native';
+import { BACKGROUND_SUPPORTED } from '../../../modules/trip-service';
+import { askToNotify } from '../../notify/notify';
 import { useConnection } from '../../state/connection';
 import { useTrips } from '../../state/trips';
 import { distanceUnit, economyText, economyUnit, speedUnit, toDistance, toSpeed } from '../../obd/units';
@@ -25,7 +27,11 @@ const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-GB', { hour: '
 export default function Trips() {
   const { status } = useConnection();
   const { trips, prefs, recording, start, stop, setPrefs } = useTrips();
-  const { units } = useSettings();
+  const { units, backgroundTrips, update } = useSettings();
+  const background = BACKGROUND_SUPPORTED && backgroundTrips;
+  // The notification that shows a trip is recording needs permission on Android 13 and later.
+  // Asked when it is first useful, from a tap; recording works without it.
+  const askOnce = () => { if (background) askToNotify().catch(() => undefined); };
   const now = useNow();
   const du = distanceUnit(units);
   const [note, setNote] = useState<string | null>(null);
@@ -65,11 +71,13 @@ export default function Trips() {
           </Row>
           {recording.auto && <T v="small" style={{ marginTop: 10 }}>Started by itself. It stops half a minute after the engine is switched off.</T>}
           <Button label="Stop and save" kind="danger" onPress={onStop} style={{ marginTop: 14 }} />
-          <T v="small" style={{ marginTop: 8 }}>Keep the app open: the phone pauses it in the background. The screen stays on while recording.</T>
+          <T v="small" style={{ marginTop: 8 }}>{background
+            ? 'It keeps recording with the screen off or another app open. A notification shows it is running.'
+            : 'Keep the app open: the phone pauses it in the background. The screen stays on while recording.'}</T>
         </Card>
       ) : status === 'connected' ? (
         <>
-          <Button label="Start recording a trip" onPress={() => { setNote(null); start(); }} />
+          <Button label="Start recording a trip" onPress={() => { setNote(null); askOnce(); start(); }} />
           {prefs.autoTrips && <T v="small">Automatic trips are on: a trip starts by itself when the car moves off.</T>}
         </>
       ) : (
@@ -81,10 +89,21 @@ export default function Trips() {
         <Row style={{ justifyContent: 'space-between' }}>
           <View style={{ flex: 1 }}>
             <T style={{ fontFamily: F.semibold }}>Record trips automatically</T>
-            <T v="small">Starts when the car moves off and stops when the engine is switched off, while the app is open and connected.</T>
+            <T v="small">{background
+              ? 'Starts when the car moves off and stops when the engine is switched off, while connected, even with the screen off.'
+              : 'Starts when the car moves off and stops when the engine is switched off, while the app is open and connected.'}</T>
           </View>
-          <Switch accessibilityLabel="Record trips automatically" value={prefs.autoTrips} onValueChange={(v) => setPrefs({ ...prefs, autoTrips: v })} trackColor={{ true: C.accent, false: C.surface2 }} thumbColor={C.text} />
+          <Switch accessibilityLabel="Record trips automatically" value={prefs.autoTrips} onValueChange={(v) => { if (v) askOnce(); setPrefs({ ...prefs, autoTrips: v }); }} trackColor={{ true: C.accent, false: C.surface2 }} thumbColor={C.text} />
         </Row>
+        {BACKGROUND_SUPPORTED && (
+          <Row style={{ justifyContent: 'space-between', marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.border }}>
+            <View style={{ flex: 1 }}>
+              <T style={{ fontFamily: F.semibold }}>Keep recording in the background</T>
+              <T v="small">With the screen off or another app open, such as a map. Uses a little more battery while connected.</T>
+            </View>
+            <Switch accessibilityLabel="Keep recording in the background" value={backgroundTrips} onValueChange={(v) => update({ backgroundTrips: v })} trackColor={{ true: C.accent, false: C.surface2 }} thumbColor={C.text} />
+          </Row>
+        )}
       </Card>
 
       <Card>

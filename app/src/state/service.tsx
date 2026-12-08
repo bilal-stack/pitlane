@@ -11,6 +11,8 @@ const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slic
 export interface Done { date: number; km: number | null; cost: number | null; note: string }
 
 interface ServiceState extends Book {
+  /** This car's book has loaded (before that the lists are empty, not known to be empty). */
+  ready: boolean;
   /** Estimated odometer in km, or null before the first reading. */
   odo: number | null;
   saveItem(item: Omit<ServiceItem, 'id'> & { id?: string }): void;
@@ -88,8 +90,8 @@ export function ServiceProvider({ children }: { children: ReactNode }) {
   const addReading = useCallback((km: number) => write((b) => ({ ...b, readings: [...b.readings, { km, at: Date.now() }] })), [write]);
 
   const odo = useMemo(() => estimateOdo(book.readings, trips.map((t) => ({ startedAt: t.startedAt, distanceKm: t.stats.distanceKm }))), [book.readings, trips]);
-  const value = useMemo<ServiceState>(() => ({ ...book, odo, saveItem, removeItem, markDone, removeRecord, addReading }),
-    [book, odo, saveItem, removeItem, markDone, removeRecord, addReading]);
+  const value = useMemo<ServiceState>(() => ({ ...book, ready, odo, saveItem, removeItem, markDone, removeRecord, addReading }),
+    [book, ready, odo, saveItem, removeItem, markDone, removeRecord, addReading]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

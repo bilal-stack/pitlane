@@ -86,6 +86,9 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
   after a quarter of an hour parked with it running. The wait at the end is left out of the trip.
   Stopping a trip by hand pauses it until the engine has been off, so it does not start again
   straight away.
+- **Recording in the background:** trips keep recording with the screen off or another app open,
+  such as a map, and automatic trips can start that way too. A notification shows while it runs;
+  tap it to open the app. On by default; switch it off on the Trips tab.
 - **Driving style score:** each trip gets a score out of 100 from its hard starts, hard stops,
   time spent idling and time above 3000 rpm, with the counts and tips on what cost the most
   points. Trips recorded before this feature get a score too. Trips under 1 km or 2 minutes are
@@ -127,6 +130,10 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
 - **Service reminders:** by distance, by months, or both, whichever comes first, with ready-made
   ones: oil and filter, air filter, cabin filter, brake fluid, spark plugs, tyre rotation,
   coolant, timing belt.
+- **Service notifications:** switch on "Notify me" on the Service screen and the phone tells you
+  when a job is due soon (30 days or 1000 km ahead) and when it is due. Date reminders arrive at
+  9 in the morning even with the app closed; distance reminders come after the trip that crosses
+  the line. Each comes once, and marking the job done starts it afresh. Tap one to open Service.
 - **Service log:** work done, with date, odometer, cost and a note.
 - **Odometer estimate:** your last dashboard reading plus the trips recorded since.
 - **Garage:** several cars, each with its own trips, service book and code history. The app
@@ -153,8 +160,8 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
 - No account, no sign-in, no cloud, no tracking. Your data goes somewhere else only when you
   save a backup and choose where to put it.
 - Your location is read only on the Performance screen, and only if you switch GPS on there. The
-  app uses its speed for timing; positions are never stored or sent anywhere, and nothing runs in
-  the background. Android 11 and older also ask for the location permission because Android
+  app uses its speed for timing; positions are never stored or sent anywhere, and location is
+  never read in the background. (Background trip recording reads the car, not your location.) Android 11 and older also ask for the location permission because Android
   requires it to search for Bluetooth devices.
 
 ## Limits worth saying up front
@@ -162,8 +169,9 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
 - Android only. iPhones cannot talk to Bluetooth Classic adapters, and Wi-Fi adapters are not
   supported.
 - Cheap copies of the ELM327 often leave out commands; the adapter check tells you if yours does.
-- Alerts, the data logger and trip recording work while the app is open: Android pauses a
-  closed app's Bluetooth link.
+- Trip recording carries on in the background (see above). Alerts and the data logger still need
+  the app open, and nothing runs once the app is swiped away or the adapter disconnects.
+- Notifications need permission (Android 13 and later ask once).
 - Readings come from the car's own sensors a few times a second, so performance times are a
   guide, not a timing slip.
 

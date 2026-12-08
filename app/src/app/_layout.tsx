@@ -20,6 +20,7 @@ import { FuelProvider } from '../state/fuel';
 import { DataRoot } from '../state/dataRoot';
 import { AlertBanner } from '../ui/AlertBanner';
 import { useScreenOn } from '../ui/useScreenOn';
+import { ServiceReminders } from '../service/ServiceReminders';
 import { C } from '../ui/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -47,6 +48,7 @@ export default function RootLayout() {
         <CostsProvider>
         <ReadinessProvider>
           <ScreenOnWhileConnected />
+          <ServiceReminders />
           <StatusBar style="light" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'fade' }} />
           <AlertBanner />

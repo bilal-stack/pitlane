@@ -58,6 +58,8 @@ The full list in plain words, for testers and the store listing, is in [FEATURES
   fuel-rate sensor), with CSV export, and a driving style score from hard starts and stops,
   idling and high revs.
 - Automatic trips: start when the car moves off and stop when the engine is switched off.
+- Background recording: trips keep recording with the screen off, through an Android foreground
+  service (`modules/trip-service`, the app's own small native module) with a notification.
 - Performance: 0-100 km/h (0-60 mph), 100-0 braking and the quarter mile, interpolated between
   readings, with your best times; optionally timed from the phone's GPS, which also shows how far
   the car's speed reading is off.
@@ -75,7 +77,8 @@ The full list in plain words, for testers and the store listing, is in [FEATURES
   warning light, unfinished self-tests and a VIN that differs from the papers, with a PDF.
 - Health report: a score out of 100 with every finding behind it, shared as a PDF.
 - Service: reminders by distance and by months, whichever comes first, a log of work done with
-  costs, and an odometer estimate from your last reading plus recorded trips.
+  costs, and an odometer estimate from your last reading plus recorded trips. Optional
+  notifications when a job is due soon and when it is due.
 - Garage: several cars, recognised by VIN when you connect, each with its own trips and service
   book.
 - Units: km or miles, °C or °F, kPa, bar or psi, L/100 km or UK mpg.
@@ -134,8 +137,10 @@ app/src/trips/          trip maths and storage
 app/src/logs/           the data logger
 app/src/perf/           performance timing
 app/src/report/         health score and the PDF report
-app/src/service/        service reminders
+app/src/service/        service reminders and their notifications
+app/src/notify/         phone notifications (nothing on the web)
 app/src/ui/             theme and shared components
+app/modules/trip-service/  Android foreground service for background trips (Kotlin)
 ```
 
 Built with Expo (React Native) and TypeScript. CI runs the typecheck, lint and tests on every

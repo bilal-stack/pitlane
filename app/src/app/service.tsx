@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Switch, View } from 'react-native';
+import { askToNotify, NOTIFY_SUPPORTED } from '../notify/notify';
 import { distanceUnit, fromDistance, toDistance } from '../obd/units';
 import { byUrgency, formatDate, parseWhole, type Due } from '../service/serviceMath';
 import { useGarage } from '../state/garage';
@@ -15,7 +16,14 @@ import { useNow } from '../ui/useNow';
 export default function Service() {
   const { items, records, odo, addReading, removeRecord } = useService();
   const { current } = useGarage();
-  const { units } = useSettings();
+  const { units, serviceReminders, update } = useSettings();
+  const [notifyError, setNotifyError] = useState<string | null>(null);
+  const setNotify = async (on: boolean) => {
+    setNotifyError(null);
+    if (!on) return update({ serviceReminders: false });
+    if (await askToNotify()) update({ serviceReminders: true });
+    else setNotifyError('Notifications are blocked for Pitlane. Allow them in the phone’s settings, then try again.');
+  };
   const { prefs } = useTrips();
   const now = useNow(60_000);
   const [editingOdo, setEditingOdo] = useState(false);
@@ -58,6 +66,18 @@ export default function Service() {
       <Row style={{ justifyContent: 'space-between' }}>
         <T v="label">Reminders</T>
       </Row>
+      {NOTIFY_SUPPORTED && list.length > 0 && (
+        <Card>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <View style={{ flex: 1 }}>
+              <T style={{ fontFamily: F.semibold }}>Notify me</T>
+              <T v="small">A notification when a job is due soon and when it is due: by date, even with the app closed, and by distance after a trip.</T>
+            </View>
+            <Switch accessibilityLabel="Notify me about service" value={serviceReminders} onValueChange={setNotify} trackColor={{ true: C.accent, false: C.surface2 }} thumbColor={C.text} />
+          </Row>
+          {notifyError && <T v="small" style={{ marginTop: 8, color: C.danger }}>{notifyError}</T>}
+        </Card>
+      )}
       {list.length === 0 && <Card><T>No reminders yet. Add the jobs your car’s service book lists, such as an oil change every 15,000 km or 12 months.</T></Card>}
       {list.map(({ item, due }) => (
         <Card key={item.id} onPress={() => router.push({ pathname: '/service-item', params: { id: item.id } })}>

@@ -12,10 +12,14 @@ export interface Settings {
   keepAwake: boolean;
   /** Time performance runs from the phone's GPS when its signal is good. */
   perfGps: boolean;
+  /** Phone notifications when a service job is due soon or due. */
+  serviceReminders: boolean;
+  /** Keep recording trips with the screen off or another app open (Android). */
+  backgroundTrips: boolean;
 }
 
 const KEY = 'settings:v1';
-const DEFAULTS: Settings = { units: METRIC, dashboardTiles: DEFAULT_TILES, keepAwake: true, perfGps: false };
+const DEFAULTS: Settings = { units: METRIC, dashboardTiles: DEFAULT_TILES, keepAwake: true, perfGps: false, serviceReminders: false, backgroundTrips: true };
 
 interface Ctx extends Settings {
   update(patch: Partial<Settings>): void;
