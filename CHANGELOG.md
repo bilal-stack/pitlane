@@ -6,6 +6,9 @@ first one.
 ## Unreleased
 
 ### Added
+- Home-screen widget (Android): the car's next service, last battery test, last trip and this
+  month's distance, coloured when something is due or weak. Updated by the app when its data
+  changes, never on a timer. Needs a new build.
 - Background recording: trips (and automatic trips) keep recording with the screen off or another
   app open, through a foreground service with a notification. A switch on the Trips tab turns it
   off. Android only; it needs a new build.

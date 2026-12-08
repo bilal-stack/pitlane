@@ -79,6 +79,7 @@ The full list in plain words, for testers and the store listing, is in [FEATURES
 - Service: reminders by distance and by months, whichever comes first, a log of work done with
   costs, and an odometer estimate from your last reading plus recorded trips. Optional
   notifications when a job is due soon and when it is due.
+- Home-screen widget: next service, battery, last trip and the month's distance.
 - Garage: several cars, recognised by VIN when you connect, each with its own trips and service
   book.
 - Units: km or miles, °C or °F, kPa, bar or psi, L/100 km or UK mpg.
@@ -90,8 +91,7 @@ Backup).
 only on the Performance screen, and only if you switch GPS on there, for its speed; positions are
 never stored. Android 11 and older also ask for location to search for Bluetooth devices.
 
-**Planned:** a home-screen widget and
-banner ads on the parked screens only (never on the driving screens), with a one-time purchase to
+**Planned:** banner ads on the parked screens only (never on the driving screens), with a one-time purchase to
 remove them. See [SPEC.md](SPEC.md).
 
 ## Adapters
@@ -141,6 +141,7 @@ app/src/service/        service reminders and their notifications
 app/src/notify/         phone notifications (nothing on the web)
 app/src/ui/             theme and shared components
 app/modules/trip-service/  Android foreground service for background trips (Kotlin)
+app/modules/pitlane-widget/  the home-screen widget (Kotlin; its lines come from app/src/widget)
 ```
 
 Built with Expo (React Native) and TypeScript. CI runs the typecheck, lint and tests on every

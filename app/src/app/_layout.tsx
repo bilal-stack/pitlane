@@ -21,6 +21,7 @@ import { DataRoot } from '../state/dataRoot';
 import { AlertBanner } from '../ui/AlertBanner';
 import { useScreenOn } from '../ui/useScreenOn';
 import { ServiceReminders } from '../service/ServiceReminders';
+import { WidgetSync } from '../widget/WidgetSync';
 import { C } from '../ui/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -49,6 +50,7 @@ export default function RootLayout() {
         <ReadinessProvider>
           <ScreenOnWhileConnected />
           <ServiceReminders />
+          <WidgetSync />
           <StatusBar style="light" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'fade' }} />
           <AlertBanner />

@@ -139,6 +139,14 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
 - **Garage:** several cars, each with its own trips, service book and code history. The app
   recognises a car by its VIN when you plug in, and adds it the first time.
 
+## Home screen
+
+- **Widget:** add Pitlane to the home screen (long-press the home screen, then Widgets) to see
+  the car's name, its next service ("Oil and filter in 700 km or by 14 Mar"), the last battery
+  test, the last trip and this month's distance. Due and weak lines turn red, soon ones amber.
+  It updates whenever the app has something new, never on a timer, so it costs no battery; dates
+  are written out, so every line stays true until then. Tap it to open the app.
+
 ## Your data
 
 - **Backup:** save everything (cars, trips, fill-ups, service book, expenses, code history, battery tests,
@@ -177,6 +185,5 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
 
 ## Planned
 
-- A home-screen widget.
 - Banner ads on parked screens only (never on driving screens), with a one-time purchase to
   remove them.
