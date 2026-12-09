@@ -98,7 +98,9 @@ used while driving. Builds show Google's test ads until two values are set: the 
 `app.json` (the `react-native-google-mobile-ads` plugin's `androidAppId`) and the banner's ad unit
 in the EAS environment variable `EXPO_PUBLIC_ADMOB_BANNER_ID`.
 
-**Planned:** a one-time purchase to remove the ads. See [SPEC.md](SPEC.md).
+A one-time Google Play purchase removes them (Settings → Ads). It needs an in-app product with
+the id `remove_ads` in Play Console; until it exists, the app offers nothing to buy. See
+[SPEC.md](SPEC.md).
 
 ## Adapters
 
@@ -146,6 +148,7 @@ app/src/report/         health score and the PDF report
 app/src/service/        service reminders and their notifications
 app/src/notify/         phone notifications (nothing on the web)
 app/src/ads/            AdMob consent, start-up and the banner (nothing on the web)
+app/src/purchase/       the one-time 'remove ads' purchase (Google Play Billing)
 app/src/ui/             theme and shared components
 app/modules/trip-service/  Android foreground service for background trips (Kotlin)
 app/modules/pitlane-widget/  the home-screen widget (Kotlin; its lines come from app/src/widget)

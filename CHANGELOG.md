@@ -6,6 +6,9 @@ first one.
 ## Unreleased
 
 ### Added
+- Remove ads: a one-time Google Play purchase (product `remove_ads`), with restore, pending
+  payments, acknowledgement so Play never refunds it by itself, and refunds honoured. Settings →
+  Ads, and a link under each banner. Needs a new build and the product in Play Console.
 - Banner ads (Google AdMob) on the Codes tab, Garage, the health report and Settings only, never
   on driving screens, after Google's consent screen where the law asks for one, with "Ad privacy
   choices" in Settings. Test ads until the real AdMob ids are set. Needs a new build.

@@ -195,7 +195,9 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
   trip screens, which are watched while driving. A test checks this.
 - A banner shows only once Google's consent step is done, and an ad that fails to load leaves no
   empty box. Nothing in the web version.
-
-## Planned
-
-- A one-time purchase to remove the ads.
+- **Remove ads:** one payment through Google Play, for good, on every phone signed in to the same
+  Google account. In **Settings → Ads**, or the "Remove ads" link under any banner. Once bought,
+  the ad network is not even started. **Restore purchase** brings it back after a reinstall or on
+  a new phone; it also works offline once the phone has seen the purchase. A payment that is
+  still pending (some payment methods take a while) removes the ads once Google Play confirms it.
+  A refunded purchase brings the ads back.

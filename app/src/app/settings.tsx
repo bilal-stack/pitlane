@@ -8,6 +8,7 @@ import { useGarage } from '../state/garage';
 import { useSettings } from '../state/settings';
 import { AdBanner } from '../ads/AdBanner';
 import { showPrivacyChoices, useAds } from '../ads/ads';
+import { buyRemoveAds, PURCHASES_SUPPORTED, restorePurchase, usePurchases } from '../purchase/purchases';
 import { ListRow, Screen, Segmented, T } from '../ui/components';
 
 function UnitRow<K extends keyof Units>({ label, k, options, names }: { label: string; k: K; options: Units[K][]; names: string[] }) {
@@ -25,6 +26,7 @@ export default function Settings() {
   const { current, vehicles } = useGarage();
   const { keepAwake, dashboardTiles, update } = useSettings();
   const { privacyChoices } = useAds();
+  const purchase = usePurchases();
   return (
     <Screen title="Settings" back footer={<AdBanner />}>
       <T v="label">Car</T>
@@ -57,6 +59,26 @@ export default function Settings() {
       <T v="label" style={{ marginTop: 8 }}>Your data</T>
       <ListRow icon="download" title="Backup" sub="Save everything to a file, or restore it" onPress={() => router.push('/backup')} last={!privacyChoices} />
       {privacyChoices && <ListRow icon="info" title="Ad privacy choices" sub="Change what you agreed to for ads" onPress={showPrivacyChoices} last />}
+      {PURCHASES_SUPPORTED && (
+        <>
+          <T v="label" style={{ marginTop: 8 }}>Ads</T>
+          {purchase.adsRemoved ? (
+            <ListRow icon="star" title="Ads removed" sub="Thank you for supporting Pitlane" last />
+          ) : (
+            <>
+              <ListRow
+                icon="star"
+                title="Remove ads"
+                sub={purchase.pending ? 'Payment pending with Google Play' : purchase.price ? 'One payment, for good, on every phone with your Google account' : 'Not available right now'}
+                right={purchase.price ?? undefined}
+                onPress={purchase.price && !purchase.busy && !purchase.pending ? buyRemoveAds : undefined}
+              />
+              <ListRow icon="refresh" title="Restore purchase" sub="Bought it before, on this or another phone" onPress={purchase.busy ? undefined : restorePurchase} last />
+            </>
+          )}
+          {purchase.message && <T v="small">{purchase.message}</T>}
+        </>
+      )}
       <T v="label" style={{ marginTop: 8 }}>About</T>
       <ListRow icon="info" title="Version" right={Constants.expoConfig?.version ?? '1.0.0'} last />
     </Screen>

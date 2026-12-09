@@ -23,6 +23,7 @@ import { useScreenOn } from '../ui/useScreenOn';
 import { ServiceReminders } from '../service/ServiceReminders';
 import { WidgetSync } from '../widget/WidgetSync';
 import { startAds } from '../ads/ads';
+import { startPurchases } from '../purchase/purchases';
 import { C } from '../ui/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -33,8 +34,9 @@ export default function RootLayout() {
     JetBrainsMono_500Medium, JetBrainsMono_700Bold,
   });
   useEffect(() => { if (loaded || error) SplashScreen.hideAsync().catch(() => undefined); }, [loaded, error]);
-  // The consent question (where the law asks for one) and then the ads SDK; nothing on the web.
-  useEffect(() => { startAds(); }, []);
+  // Whether ads were removed (the phone's copy, then Google Play); if not, the consent question
+  // (where the law asks for one) and the ads SDK. Nothing on the web.
+  useEffect(() => { startPurchases().then((p) => { if (!p.adsRemoved) startAds(); }); }, []);
   if (!loaded && !error) return null;
 
   return (
