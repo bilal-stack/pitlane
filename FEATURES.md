@@ -165,12 +165,17 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
 
 ## Privacy
 
-- No account, no sign-in, no cloud, no tracking. Your data goes somewhere else only when you
+- No account, no sign-in, no cloud. Your car data, trips and logs go somewhere else only when you
   save a backup and choose where to put it.
+- Ads come from Google AdMob, which uses the phone's advertising ID. In the EU, the UK and other
+  places where the law asks, Google's consent screen appears on first launch, and **Settings → Ad
+  privacy choices** changes the answer later. No car data, trip, location or code is ever sent
+  to the ad network.
 - Your location is read only on the Performance screen, and only if you switch GPS on there. The
   app uses its speed for timing; positions are never stored or sent anywhere, and location is
-  never read in the background. (Background trip recording reads the car, not your location.) Android 11 and older also ask for the location permission because Android
-  requires it to search for Bluetooth devices.
+  never read in the background. (Background trip recording reads the car, not your location.)
+  Android 11 and older also ask for the location permission because Android requires it to
+  search for Bluetooth devices.
 
 ## Limits worth saying up front
 
@@ -183,7 +188,14 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
 - Readings come from the car's own sensors a few times a second, so performance times are a
   guide, not a timing slip.
 
+## Ads
+
+- **Where:** one banner at the bottom of the screens used parked: the Codes tab, Garage, the
+  health report and Settings. **Never** on the dashboard, live data, graph, HUD, performance or
+  trip screens, which are watched while driving. A test checks this.
+- A banner shows only once Google's consent step is done, and an ad that fails to load leaves no
+  empty box. Nothing in the web version.
+
 ## Planned
 
-- Banner ads on parked screens only (never on driving screens), with a one-time purchase to
-  remove them.
+- A one-time purchase to remove the ads.

@@ -6,6 +6,9 @@ first one.
 ## Unreleased
 
 ### Added
+- Banner ads (Google AdMob) on the Codes tab, Garage, the health report and Settings only, never
+  on driving screens, after Google's consent screen where the law asks for one, with "Ad privacy
+  choices" in Settings. Test ads until the real AdMob ids are set. Needs a new build.
 - Home-screen widget (Android): the car's next service, last battery test, last trip and this
   month's distance, coloured when something is due or weak. Updated by the app when its data
   changes, never on a timer. Needs a new build.

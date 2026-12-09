@@ -6,6 +6,8 @@ import type { Units } from '../obd/units';
 import { useConnection } from '../state/connection';
 import { useGarage } from '../state/garage';
 import { useSettings } from '../state/settings';
+import { AdBanner } from '../ads/AdBanner';
+import { showPrivacyChoices, useAds } from '../ads/ads';
 import { ListRow, Screen, Segmented, T } from '../ui/components';
 
 function UnitRow<K extends keyof Units>({ label, k, options, names }: { label: string; k: K; options: Units[K][]; names: string[] }) {
@@ -22,8 +24,9 @@ export default function Settings() {
   const { adapter, info, status, disconnect } = useConnection();
   const { current, vehicles } = useGarage();
   const { keepAwake, dashboardTiles, update } = useSettings();
+  const { privacyChoices } = useAds();
   return (
-    <Screen title="Settings" back>
+    <Screen title="Settings" back footer={<AdBanner />}>
       <T v="label">Car</T>
       <ListRow icon="car" title="Garage" sub={current ? `${current.name} · ${vehicles.length} car${vehicles.length === 1 ? '' : 's'}` : 'Add your cars'} onPress={() => router.push('/garage')} last />
 
@@ -52,7 +55,8 @@ export default function Settings() {
       {status === 'connected' && <ListRow icon="info" title="Check this adapter" sub="Is it genuine, and what it supports" onPress={() => router.push('/adapter-check')} />}
       {status === 'connected' && <ListRow icon="btOff" title="Disconnect" onPress={disconnect} last />}
       <T v="label" style={{ marginTop: 8 }}>Your data</T>
-      <ListRow icon="download" title="Backup" sub="Save everything to a file, or restore it" onPress={() => router.push('/backup')} last />
+      <ListRow icon="download" title="Backup" sub="Save everything to a file, or restore it" onPress={() => router.push('/backup')} last={!privacyChoices} />
+      {privacyChoices && <ListRow icon="info" title="Ad privacy choices" sub="Change what you agreed to for ads" onPress={showPrivacyChoices} last />}
       <T v="label" style={{ marginTop: 8 }}>About</T>
       <ListRow icon="info" title="Version" right={Constants.expoConfig?.version ?? '1.0.0'} last />
     </Screen>

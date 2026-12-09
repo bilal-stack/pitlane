@@ -28,8 +28,10 @@ export function Icon({ name, size = 24, color = C.text, stroke = 2 }: { name: Ic
 }
 
 // ---------- layout ----------
-export function Screen({ children, scroll = true, title, back, actions, padBottom = 24 }: {
+export function Screen({ children, scroll = true, title, back, actions, padBottom = 24, footer }: {
   children: ReactNode; scroll?: boolean; title?: string; back?: boolean; actions?: ReactNode; padBottom?: number;
+  /** Fixed under the content, outside the scroll (the ad banner on parked screens). */
+  footer?: ReactNode;
 }) {
   const header = title ? (
     <View style={st.header}>
@@ -50,6 +52,7 @@ export function Screen({ children, scroll = true, title, back, actions, padBotto
       ) : (
         <View style={{ flex: 1, paddingHorizontal: S.gutter, gap: S.gap }}>{children}</View>
       )}
+      {footer}
     </SafeAreaView>
   );
 }

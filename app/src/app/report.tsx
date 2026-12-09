@@ -7,6 +7,7 @@ import { reportHtml } from '../report/reportHtml';
 import { sharePdf } from '../report/sharePdf';
 import { useConnection } from '../state/connection';
 import { useSettings } from '../state/settings';
+import { AdBanner } from '../ads/AdBanner';
 import { Button, Card, Gauge, Notice, Row, Screen, T } from '../ui/components';
 import { C, F } from '../ui/theme';
 
@@ -71,7 +72,7 @@ export default function Report() {
   const { health } = snap;
   const color = health.score >= 85 ? C.ok : health.score >= 60 ? C.accent : C.danger;
   return (
-    <Screen title="Health report" back>
+    <Screen title="Health report" back footer={<AdBanner />}>
       <Card style={{ alignItems: 'center', paddingVertical: 24 }}>
         <View style={{ width: 160, height: 160, alignItems: 'center', justifyContent: 'center' }}>
           <View style={{ position: 'absolute' }}><Gauge size={160} pct={health.score / 100} color={color} stroke={12} /></View>

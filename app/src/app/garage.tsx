@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useConnection } from '../state/connection';
 import { useGarage } from '../state/garage';
 import { useTrips } from '../state/trips';
+import { AdBanner } from '../ads/AdBanner';
 import { Button, Card, Chip, Field, Notice, Row, Screen, T } from '../ui/components';
 import { F } from '../ui/theme';
 
@@ -17,7 +18,7 @@ export default function Garage() {
   const connectedTo = status === 'connected' ? vehicles.find((v) => v.vin === vin)?.id : undefined;
 
   return (
-    <Screen title="Garage" back>
+    <Screen title="Garage" back footer={<AdBanner />}>
       <T v="small">Trips and service reminders are kept per car. Plugging into a car switches to it by its VIN, and adds it the first time.</T>
       {vehicles.length === 0 && <Card><T>No cars yet. Connect to one, or add it here by name.</T></Card>}
       {vehicles.map((v) => {

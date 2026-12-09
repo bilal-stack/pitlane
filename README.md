@@ -87,12 +87,18 @@ The full list in plain words, for testers and the store listing, is in [FEATURES
 **Your data:** back up everything to one file and restore it on a new phone (Settings →
 Backup).
 
-**Privacy:** no account, no cloud. Everything stays on the phone. The app reads your location
+**Privacy:** no account, no cloud. Everything stays on the phone. Banner ads on the parked
+screens come from Google AdMob, which uses the advertising ID, with Google's consent screen where
+the law asks for one; no car data goes to it. The app reads your location
 only on the Performance screen, and only if you switch GPS on there, for its speed; positions are
 never stored. Android 11 and older also ask for location to search for Bluetooth devices.
 
-**Planned:** banner ads on the parked screens only (never on the driving screens), with a one-time purchase to
-remove them. See [SPEC.md](SPEC.md).
+**Ads:** one banner on the Codes tab, Garage, the health report and Settings; never on a screen
+used while driving. Builds show Google's test ads until two values are set: the AdMob app id in
+`app.json` (the `react-native-google-mobile-ads` plugin's `androidAppId`) and the banner's ad unit
+in the EAS environment variable `EXPO_PUBLIC_ADMOB_BANNER_ID`.
+
+**Planned:** a one-time purchase to remove the ads. See [SPEC.md](SPEC.md).
 
 ## Adapters
 
@@ -139,6 +145,7 @@ app/src/perf/           performance timing
 app/src/report/         health score and the PDF report
 app/src/service/        service reminders and their notifications
 app/src/notify/         phone notifications (nothing on the web)
+app/src/ads/            AdMob consent, start-up and the banner (nothing on the web)
 app/src/ui/             theme and shared components
 app/modules/trip-service/  Android foreground service for background trips (Kotlin)
 app/modules/pitlane-widget/  the home-screen widget (Kotlin; its lines come from app/src/widget)

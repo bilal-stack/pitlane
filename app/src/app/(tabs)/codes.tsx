@@ -6,6 +6,7 @@ import { dtcInfo, SEVERITY_ADVICE } from '../../obd/dtcInfo';
 import { pastCodes } from '../../codes/history';
 import { useCodeHistory } from '../../state/codeHistory';
 import { useConnection } from '../../state/connection';
+import { AdBanner } from '../../ads/AdBanner';
 import { Button, Card, Chip, Icon, IconButton, Notice, Row, Screen, T } from '../../ui/components';
 import { C, F } from '../../ui/theme';
 
@@ -37,7 +38,7 @@ export default function Codes() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen title="Fault codes" actions={connected ? <IconButton name="refresh" label="Scan again" onPress={rescan} /> : null}>
+      <Screen title="Fault codes" actions={connected ? <IconButton name="refresh" label="Scan again" onPress={rescan} /> : null} footer={<AdBanner aboveTabs />}>
         {!connected ? (
           <Card>
             <T v="heading">Not connected</T>
