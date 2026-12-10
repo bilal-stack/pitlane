@@ -75,7 +75,7 @@ describe('restoring', () => {
 
   it('says what a backup holds before restoring it', () => {
     const c = describeBackup(makeBackup(stored, 1).entries);
-    expect(c).toEqual({ cars: 2, trips: 3, fillUps: 3, serviceRecords: 1, logs: 1, alerts: 0, batteryTests: 1, expenses: 2 });
+    expect(c).toEqual({ cars: 2, trips: 3, fillUps: 3, serviceRecords: 1, logs: 1, alerts: 0, batteryTests: 1, expenses: 2, customSensors: 0 });
     expect(contentsText(c)).toBe('2 cars, 3 trips, 3 fill-ups, 1 service record, 1 data log, 2 expenses, 1 battery test');
     expect(contentsText(describeBackup({ 'settings:v1': '{}' }))).toBe('Settings only');
   });
@@ -109,7 +109,7 @@ describe('every stored key is accounted for', () => {
   }
 
   it('finds the keys it should (the guard itself works)', () => {
-    expect([...literals]).toEqual(expect.arrayContaining(['settings:v1', 'trips:v1', 'last-adapter', 'onboarded', 'sensor-logs', 'fuel:v1:', 'costs:v1:', 'battery:v1:', 'readiness:v1:', 'service:v1:', 'codes:v1:', 'sensor-log:']));
+    expect([...literals]).toEqual(expect.arrayContaining(['settings:v1', 'trips:v1', 'last-adapter', 'onboarded', 'sensor-logs', 'fuel:v1:', 'costs:v1:', 'battery:v1:', 'readiness:v1:', 'service:v1:', 'custom-sensors:v1:', 'codes:v1:', 'sensor-log:']));
   });
 
   it.each([...literals])('%s', (key) => {

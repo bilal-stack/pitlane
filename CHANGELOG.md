@@ -6,6 +6,9 @@ first one.
 ## Unreleased
 
 ### Added
+- Custom sensors: maker-specific readings from any ECU (modes 01, 21, 22) with formulas such as
+  `(A*256+B)/4`, a live test, plain-words refusals, per car and backed up. The adapter now runs a
+  header change and its request without other readings in between. The demo car answers mode 22.
 - Remove ads: a one-time Google Play purchase (product `remove_ads`), with restore, pending
   payments, acknowledgement so Play never refunds it by itself, and refunds honoured. Settings →
   Ads, and a link under each banner. Needs a new build and the product in Play Console.

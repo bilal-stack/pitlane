@@ -10,6 +10,7 @@ export default function More() {
       <T v="label">Tools</T>
       <ListRow icon="activity" title="Live data" sub="Every sensor your car reports" onPress={() => router.push('/live')} />
       <ListRow icon="chart" title="Graph" sub="Up to four sensors over time" onPress={() => router.push('/graph')} />
+      <ListRow icon="cpu" title="Custom sensors" sub="Maker-specific readings, such as gearbox temperature" onPress={() => router.push('/custom')} />
       <ListRow icon="report" title="Data logger" sub="Record sensors to a spreadsheet" onPress={() => router.push('/logger')} />
       <ListRow icon="alert" title="Alerts" sub="Buzz when a sensor goes past a limit" onPress={() => router.push('/alerts')} />
       <ListRow icon="flip" title="HUD mode" sub="Speed on the windscreen at night" onPress={() => router.push('/hud')} />

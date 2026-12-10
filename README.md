@@ -80,6 +80,8 @@ The full list in plain words, for testers and the store listing, is in [FEATURES
   costs, and an odometer estimate from your last reading plus recorded trips. Optional
   notifications when a job is due soon and when it is due.
 - Home-screen widget: next service, battery, last trip and the month's distance.
+- Custom sensors: maker-specific readings (mode 21/22, any ECU address) with Torque-style
+  formulas, tested live before saving.
 - Garage: several cars, recognised by VIN when you connect, each with its own trips and service
   book.
 - Units: km or miles, °C or °F, kPa, bar or psi, L/100 km or UK mpg.
@@ -149,6 +151,7 @@ app/src/service/        service reminders and their notifications
 app/src/notify/         phone notifications (nothing on the web)
 app/src/ads/            AdMob consent, start-up and the banner (nothing on the web)
 app/src/purchase/       the one-time 'remove ads' purchase (Google Play Billing)
+app/src/custom/         custom sensors: the formula reader and reading their answers
 app/src/ui/             theme and shared components
 app/modules/trip-service/  Android foreground service for background trips (Kotlin)
 app/modules/pitlane-widget/  the home-screen widget (Kotlin; its lines come from app/src/widget)

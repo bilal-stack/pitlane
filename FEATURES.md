@@ -139,6 +139,20 @@ Energy) plugged into the car's OBD-II port, which every petrol car sold in the E
 - **Garage:** several cars, each with its own trips, service book and code history. The app
   recognises a car by its VIN when you plug in, and adds it the first time.
 
+## Custom sensors
+
+- **Readings beyond the standard list:** gearbox temperature, soot in the diesel filter, oil level
+  and whatever else your car's computers report under their maker's own codes. Add one in **More →
+  Custom sensors** with its code, the computer to ask (an ECU address such as 7E1) and a formula,
+  the way owners' forums share them, e.g. `(A*256+B)/4` or `signed(A)`.
+- **Test it now** reads it once and shows the raw bytes and the result, before you save.
+- The list shows every custom sensor live, once a second. When the car says no, it says why in
+  words: the code does not exist, the reading is locked to dealers, or the engine has to be running.
+- Read-only by design: only reading modes (01, 21 and 22) can be used, so a wrong code cannot
+  change anything in the car. Formulas are read by the app itself, never run as code.
+- Kept per car and included in backups. The demo car answers a gearbox temperature (22 1940 at
+  7E1) to try it with.
+
 ## Home screen
 
 - **Widget:** add Pitlane to the home screen (long-press the home screen, then Widgets) to see

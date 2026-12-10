@@ -35,6 +35,8 @@ export class SimulatedElm implements Transport {
   private stored = ['0171', '0420'];
   private pending = ['0300'];
   private headers = true;
+  /** The request address set with ATSH; '' is the standard broadcast (7DF). */
+  private header = '';
   /** When the drive loop began: the engine starting again starts it over, from idle. */
   private loopStart: number;
   /** Engine off since, or the starter pressed at; null while it runs. */
@@ -144,10 +146,36 @@ export class SimulatedElm implements Transport {
     }
   }
 
-  private frame(bytes: number[]): string {
+  private frame(bytes: number[], from = '7E8'): string {
     const pci = [bytes.length, ...bytes];
     while (pci.length < 8) pci.push(0x00);
-    return (this.headers ? '7E8 ' : '') + pci.map(hex2).join(' ');
+    return (this.headers ? from + ' ' : '') + pci.map(hex2).join(' ');
+  }
+
+  /**
+   * Manufacturer data (mode 22), as a 2016 Golf's ECUs might answer: the engine (7E0, or the
+   * broadcast) mirrors standard PIDs at F4xx and has one locked reading; the gearbox (7E1) has its
+   * oil temperature. Anything else is "request out of range", and other addresses stay silent.
+   */
+  private did(id: number): string {
+    const d = this.drive();
+    const h = this.header;
+    if (h === '' || h === '7DF' || h === '7E0') {
+      const ok = (data: number[]) => this.frame([0x62, id >> 8, id & 0xff, ...data]);
+      if (id === 0xf40c) { const v = Math.round(d.rpm * 4); return ok([v >> 8, v & 0xff]); }
+      if (id === 0xf405) return ok([Math.round(Math.min(88, 40 + (this.now() - this.start) / 2000) + 40)]);
+      if (id === 0x2002) return this.frame([0x7f, 0x22, 0x33]);
+      return this.frame([0x7f, 0x22, 0x31]);
+    }
+    if (h === '7E1') {
+      if (id === 0x1940) {
+        // Gearbox oil warms more slowly than the coolant, and runs cooler.
+        const gear = Math.min(75, 25 + (this.now() - this.start) / 4000);
+        return this.frame([0x62, 0x19, 0x40, Math.round(gear + 40)], '7E9');
+      }
+      return this.frame([0x7f, 0x22, 0x31], '7E9');
+    }
+    return 'NO DATA';
   }
 
   /** An answer of any length, split into ISO-TP frames the way a CAN ECU sends it. */
@@ -191,7 +219,8 @@ export class SimulatedElm implements Transport {
 
   private answer(cmd: string): string {
     const c = cmd.replace(/\s/g, '').toUpperCase();
-    if (c === 'ATZ') return '\r\rELM327 v1.5';
+    if (c === 'ATZ') { this.header = ''; return '\r\rELM327 v1.5'; }
+    if (c.startsWith('ATSH')) { this.header = c.slice(4); return 'OK'; }
     if (c === 'ATI') return 'ELM327 v1.5';
     if (c === 'ATRV') return `${this.volts().toFixed(1)}V`;
     if (c === 'ATDPN') return 'A6';
@@ -226,7 +255,11 @@ export class SimulatedElm implements Transport {
     if (c === '0904') return this.multi([0x49, 0x04, 0x01, ...[...'03L906018JK'].map((x) => x.charCodeAt(0)), 0, 0, 0, 0, 0]);
     if (c === '0906') return this.frame([0x49, 0x06, 0x01, 0x4f, 0x2a, 0x91, 0x0c]);
     if (c === '090A') return this.multi([0x49, 0x0a, 0x01, ...[...'ECM\0-EngineControl'].map((x) => (x === '\0' ? 0 : x.charCodeAt(0))), 0]);
+    if (/^22[0-9A-F]{4}$/.test(c)) return this.did(parseInt(c.slice(2), 16));
+    if (/^21[0-9A-F]{2}$/.test(c)) return this.frame([0x7f, 0x21, 0x11]);
     if (/^01[0-9A-F]{2}$/.test(c)) {
+      // Only the engine answers the standard sensors: asked at another address, silence.
+      if (this.header && this.header !== '7DF' && this.header !== '7E0') return 'NO DATA';
       const pid = parseInt(c.slice(2), 16);
       const data = this.pidData(pid);
       return data ? this.frame([0x41, pid, ...data]) : 'NO DATA';

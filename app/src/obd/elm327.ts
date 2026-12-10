@@ -4,6 +4,8 @@ import { parseCalIds, parseCvns, parseEcuName } from './mode09';
 import { DTC_MODES, parseDtcs, parseReadiness, parseVin, type DtcKind } from './dtc';
 import { ElmError, parseResponse, primary, PROTOCOL_NAMES, protocolKind, type ProtocolKind } from './parse';
 import { decodePid, hex2, supportedFromBitmask } from './pids';
+import { command as customCommand, DEFAULT_HEADER, headerFits, readAnswer, replyAddress, type CustomSensor, type Reading } from '../custom/customSensor';
+import type { Compiled } from '../custom/formula';
 
 export type InitStep = 'reset' | 'configure' | 'search' | 'sensors' | 'done';
 
@@ -42,7 +44,26 @@ export class Elm327 {
 
   /** Sends one command and resolves with the text before the prompt. */
   command(cmd: string, timeoutMs = 2500): Promise<string> {
-    const run = () => new Promise<string>((resolve, reject) => {
+    const run = () => this.send(cmd, timeoutMs);
+    const next = this.chain.then(run, run);
+    this.chain = next.catch(() => undefined);
+    return next;
+  }
+
+  /**
+   * Runs several commands with nothing else in between. Needed when one command changes the
+   * adapter's state for the next (a header): another screen's reading slipping in would go to the
+   * wrong ECU. `send` must only be used inside `fn`.
+   */
+  exclusive<T>(fn: (send: (cmd: string, timeoutMs?: number) => Promise<string>) => Promise<T>): Promise<T> {
+    const run = () => fn((cmd, timeoutMs = 2500) => this.send(cmd, timeoutMs));
+    const next = this.chain.then(run, run);
+    this.chain = next.catch(() => undefined);
+    return next;
+  }
+
+  private send(cmd: string, timeoutMs: number): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
       this.buffer = '';
       const timer = setTimeout(() => {
         this.waiter = null;
@@ -51,9 +72,6 @@ export class Elm327 {
       this.waiter = (text) => { clearTimeout(timer); resolve(text); };
       this.transport.send(cmd + '\r').catch((e) => { clearTimeout(timer); this.waiter = null; reject(e); });
     });
-    const next = this.chain.then(run, run);
-    this.chain = next.catch(() => undefined);
-    return next;
   }
 
   async init(onStep: (s: InitStep) => void = () => {}): Promise<SessionInfo> {
@@ -177,6 +195,47 @@ export class Elm327 {
   async probe(cmds: string[]): Promise<Record<string, string | null>> {
     const out: Record<string, string | null> = {};
     for (const c of cmds) out[c] = await this.command(c, 1500).catch(() => null);
+    return out;
+  }
+
+  /**
+   * Custom sensors, one reading each. Those with an ECU address are asked with the adapter's
+   * header set to it (grouped, so each address is set once), and the header goes back to the
+   * standard OBD one afterwards, all in one exclusive run.
+   */
+  async readCustom(list: readonly { sensor: CustomSensor; formula: Compiled }[]): Promise<Reading[]> {
+    const kind = this.kind;
+    const out: Reading[] = new Array(list.length);
+    const order = list.map((_, i) => i).sort((a, b) => list[a].sensor.header.localeCompare(list[b].sensor.header));
+    await this.exclusive(async (send) => {
+      let current = '';
+      try {
+        for (const i of order) {
+          const { sensor, formula } = list[i];
+          if (!headerFits(sensor.header, kind)) {
+            out[i] = { kind: 'none', reason: kind === 'legacy' ? 'An ECU address works on CAN cars only.' : 'The ECU address has the wrong length for this car.' };
+            continue;
+          }
+          // No address: the standard one, but only set if an earlier sensor changed it.
+          const header = sensor.header || (current ? DEFAULT_HEADER[kind] ?? '' : '');
+          if (header && header !== current) {
+            await send('ATSH ' + header);
+            current = header;
+          }
+          try {
+            const map = parseResponse(await send(customCommand(sensor), 3000), kind);
+            const reply = replyAddress(sensor.header, kind);
+            out[i] = readAnswer(sensor, formula, reply ? (map.get(reply) ?? null) : primary(map));
+          } catch (e) {
+            if (!(e instanceof ElmError)) throw e;
+            out[i] = { kind: 'none', reason: e.code === 'NO DATA' ? 'No answer: this car may not have it.' : `The adapter said ${e.code}.` };
+          }
+        }
+      } finally {
+        const standard = DEFAULT_HEADER[kind];
+        if (current && standard && current !== standard) await send('ATSH ' + standard).catch(() => '');
+      }
+    });
     return out;
   }
 

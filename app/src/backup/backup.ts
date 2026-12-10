@@ -12,7 +12,7 @@ export const BACKUP_KEYS = [
 ] as const;
 
 /** Stored per car or per log, under a key starting with one of these. */
-export const BACKUP_PREFIXES = ['service:v1:', 'codes:v1:', 'fuel:v1:', 'costs:v1:', 'battery:v1:', 'readiness:v1:', 'sensor-log:'] as const;
+export const BACKUP_PREFIXES = ['service:v1:', 'codes:v1:', 'fuel:v1:', 'costs:v1:', 'battery:v1:', 'readiness:v1:', 'sensor-log:', 'custom-sensors:v1:'] as const;
 
 /**
  * Kept out on purpose: they belong to the phone, not to the user's data. The paired adapter's
@@ -92,6 +92,7 @@ export interface BackupContents {
   alerts: number;
   batteryTests: number;
   expenses: number;
+  customSensors: number;
 }
 
 const count = (raw: string | undefined, pick: (v: unknown) => unknown[] | undefined = (v) => (Array.isArray(v) ? v : undefined)) => {
@@ -112,6 +113,7 @@ export function describeBackup(entries: Readonly<Record<string, string>>): Backu
     alerts: count(entries['alerts:rules:v1']),
     batteryTests: sum('battery:v1:'),
     expenses: sum('costs:v1:'),
+    customSensors: sum('custom-sensors:v1:'),
   };
 }
 
@@ -121,6 +123,7 @@ export function contentsText(c: BackupContents): string {
     [c.cars, 'car', 'cars'], [c.trips, 'trip', 'trips'], [c.fillUps, 'fill-up', 'fill-ups'],
     [c.serviceRecords, 'service record', 'service records'], [c.logs, 'data log', 'data logs'], [c.alerts, 'alert', 'alerts'],
     [c.expenses, 'expense', 'expenses'], [c.batteryTests, 'battery test', 'battery tests'],
+    [c.customSensors, 'custom sensor', 'custom sensors'],
   ];
   const said = parts.filter(([n]) => n > 0).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`);
   return said.length ? said.join(', ') : 'Settings only';
