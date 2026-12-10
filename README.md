@@ -96,9 +96,11 @@ only on the Performance screen, and only if you switch GPS on there, for its spe
 never stored. Android 11 and older also ask for location to search for Bluetooth devices.
 
 **Ads:** one banner on the Codes tab, Garage, the health report and Settings; never on a screen
-used while driving. Builds show Google's test ads until two values are set: the AdMob app id in
-`app.json` (the `react-native-google-mobile-ads` plugin's `androidAppId`) and the banner's ad unit
-in the EAS environment variable `EXPO_PUBLIC_ADMOB_BANNER_ID`.
+used while driving. The AdMob app id is in `app.json` (the `react-native-google-mobile-ads`
+plugin's `androidAppId`); the banner's ad unit is the EAS environment variable
+`EXPO_PUBLIC_ADMOB_BANNER_ID`, set in the preview and production environments. A build without it
+(`npx expo start`, the development profile) shows Google's test ads. Register your own phone as a
+test device in AdMob before running a preview or production build on it.
 
 A one-time Google Play purchase removes them (Settings → Ads). It needs an in-app product with
 the id `remove_ads` in Play Console; until it exists, the app offers nothing to buy. See
