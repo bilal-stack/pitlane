@@ -68,12 +68,16 @@ first one.
 - End-to-end tests of the ELM327 session against the demo car, runnable offline.
 
 ### Changed
+- Expo SDK 58 patch updates (expo 58.1.2, React Native 0.88.2, expo-router, react-native-screens
+  and others), as the SDK expects.
 - A failed trip export now says so instead of doing nothing.
 - Trip and log exports share a file through the share sheet instead of putting the CSV in the
   share message (Android limits how much one share can carry), and are named by local time.
 - The trip and data-logger recording clocks tick every second on their own.
 
 ### Fixed
+- Background trip recording no longer risks a crash on Android 14 and later when Bluetooth
+  permission was never granted, and is not used with the demo car (it has no link to keep alive).
 - A finished performance run could be saved twice if the screen was rebuilt.
 - The demo car ignored a clock given to it, so tests could not move it through its drive.
 - Two quick changes to the garage could each read the garage as it was before the other.

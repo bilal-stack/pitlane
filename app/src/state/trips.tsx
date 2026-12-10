@@ -48,7 +48,7 @@ const Ctx = createContext<TripState | null>(null);
  * kept awake while recording.
  */
 export function TripProvider({ children }: { children: ReactNode }) {
-  const { elm, info, vin, status } = useConnection();
+  const { elm, info, vin, status, adapter } = useConnection();
   const { current, vehicles } = useGarage();
   const { backgroundTrips, units } = useSettings();
   const vehicleAtStart = useRef<string | undefined>(undefined);
@@ -164,7 +164,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
 
   // The Android service that keeps recording with the screen off, and its notification.
   const serviceInput = {
-    enabled: backgroundTrips, supported: BACKGROUND_SUPPORTED, connected: status === 'connected', autoTrips: prefs.autoTrips,
+    // The demo car has no Bluetooth link to keep alive, and may run without Bluetooth permission.
+    enabled: backgroundTrips && adapter?.kind !== 'demo', supported: BACKGROUND_SUPPORTED, connected: status === 'connected', autoTrips: prefs.autoTrips,
     recording: recording ? { durationS: recording.stats.durationS, distanceKm: recording.stats.distanceKm } : null,
   };
   const note = wantsService(serviceInput)

@@ -71,10 +71,16 @@ class TripService : Service() {
     val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Pitlane"
     val text = intent?.getStringExtra(EXTRA_TEXT) ?: ""
     val notification = build(this, title, text)
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-      startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
-    } else {
-      startForeground(NOTIFICATION_ID, notification)
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+      } else {
+        startForeground(NOTIFICATION_ID, notification)
+      }
+    } catch (e: Exception) {
+      // Refused (a missing permission, or started from the background): give up quietly.
+      stopSelf()
+      return START_NOT_STICKY
     }
     running = true
     if (wakeLock == null) {

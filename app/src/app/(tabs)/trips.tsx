@@ -25,10 +25,11 @@ const dayLabel = (ms: number) => {
 const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
 export default function Trips() {
-  const { status } = useConnection();
+  const { status, adapter } = useConnection();
   const { trips, prefs, recording, start, stop, setPrefs } = useTrips();
   const { units, backgroundTrips, update } = useSettings();
-  const background = BACKGROUND_SUPPORTED && backgroundTrips;
+  // The demo car records with the app open: it has no Bluetooth link to keep alive.
+  const background = BACKGROUND_SUPPORTED && backgroundTrips && adapter?.kind !== 'demo';
   // The notification that shows a trip is recording needs permission on Android 13 and later.
   // Asked when it is first useful, from a tap; recording works without it.
   const askOnce = () => { if (background) askToNotify().catch(() => undefined); };

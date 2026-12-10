@@ -1,6 +1,8 @@
 package expo.modules.tripservice
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -16,6 +18,12 @@ class TripServiceModule : Module() {
         // Already in the foreground: change its text, without asking Android to start it again.
         TripService.post(context, title, text)
         return@Function true
+      }
+      // Android 14 lets a connectedDevice service start only once the app may use Bluetooth;
+      // without that (the demo car needs no permission) it would crash, so do not start it.
+      if (Build.VERSION.SDK_INT >= 34 &&
+        context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+        return@Function false
       }
       val intent = Intent(context, TripService::class.java)
         .putExtra(TripService.EXTRA_TITLE, title)
